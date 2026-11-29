@@ -1359,6 +1359,29 @@ registerBankEntry({
   questions: []
 });
 
+// Built-in Bank 4: 上岸村张弓《选词大典》（2026 115题 + 2025 189题 = 304道最新选词填空真题，13讲）
+registerBankEntry({
+  id: "xuanci304",
+  name: "张弓《选词大典》",
+  shortName: "选词大典",
+  subtitle: "上岸村张弓 · 2026(115题) + 2025(189题) 共304道最新选词填空真题（13讲）",
+  icon: "✍️",
+  chapterPrefix: "讲",
+  chapterNames: {
+    "1": "2026 选词填空（一）", "2": "2026 选词填空（二）", "3": "2026 选词填空（三）",
+    "4": "2026 选词填空（四）", "5": "2026 选词填空（五）",
+    "6": "2025 选词填空（一）", "7": "2025 选词填空（二）", "8": "2025 选词填空（三）",
+    "9": "2025 选词填空（四）", "10": "2025 选词填空（五）", "11": "2025 选词填空（六）",
+    "12": "2025 选词填空（七）", "13": "2025 选词填空（八）"
+  },
+  count: 304,
+  builtin: true,
+  loaded: false,
+  scriptSrc: "banks/xuanci304.js",
+  jsonSrc: "banks/xuanci304.json",
+  questions: []
+});
+
 window.__REGISTER_BANK__ = function(bankObj) {
   if (!bankObj || !bankObj.id) return;
   const entry = registerBankEntry({
