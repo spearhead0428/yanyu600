@@ -1284,6 +1284,7 @@ function normalizeBankQuestions(bankId, rawQs) {
     if (Array.isArray(q.stemImages) && q.stemImages.length) out.stemImages = q.stemImages;
     if (q.optionImages && typeof q.optionImages === "object" && Object.keys(q.optionImages).length) out.optionImages = q.optionImages;
     if (q.analysis) out.analysis = String(q.analysis);
+    if (Array.isArray(q.analysisImages) && q.analysisImages.length) out.analysisImages = q.analysisImages;
     return out;
   });
 }
@@ -1379,6 +1380,28 @@ registerBankEntry({
   loaded: false,
   scriptSrc: "banks/xuanci304.js",
   jsonSrc: "banks/xuanci304.json",
+  questions: []
+});
+
+// Built-in Bank 5: 逻辑判断课后作业（4套68题：直言+假言+组合排列+特殊题型，含完整文字与韦恩图解析）
+registerBankEntry({
+  id: "luoji68",
+  name: "逻辑判断课后作业",
+  shortName: "逻辑作业",
+  subtitle: "必然性推理专项 · 4套68题（直言+假言+组合排列+特殊题型 · 含完整文字与韦恩图解析）",
+  icon: "🧠",
+  chapterPrefix: "练习",
+  chapterNames: {
+    "1": "练习一 · 直言命题",
+    "2": "练习二 · 联言选言假言命题",
+    "3": "练习三 · 组合排列与一拖五",
+    "4": "练习四 · 形式推理特殊题型"
+  },
+  count: 68,
+  builtin: true,
+  loaded: false,
+  scriptSrc: "banks/luoji68.js",
+  jsonSrc: "banks/luoji68.json",
   questions: []
 });
 
@@ -2037,7 +2060,7 @@ function renderFullFeed() {
         const pStage = document.createElement("div");
         pStage.className = "passage-stage sticky-passage";
         pStage.id = `pstage-${q.passageId}`;
-        const pKindLabel = q.bankId === "yanyu600" ? "📖 篇章阅读材料" : ((q.bankId === "panduan600" || q.bankId === "zhenti304") ? `🧩 综合推理材料（${groupQs.length === 2 ? "一拖二" : groupQs.length === 5 ? "一拖五" : `一拖${groupQs.length}`}）` : "📄 共用材料");
+        const pKindLabel = q.bankId === "yanyu600" ? "📖 篇章阅读材料" : ((q.bankId === "panduan600" || q.bankId === "zhenti304" || q.bankId === "luoji68") ? `🧩 综合推理材料（${groupQs.length === 2 ? "一拖二" : groupQs.length === 5 ? "一拖五" : `一拖${groupQs.length}`}）` : "📄 共用材料");
         const pImgsHtml = (q.passageImages && q.passageImages.length)
           ? `<div class="q-fig-wrap">${q.passageImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" alt="材料图示${i + 1}" loading="lazy" />`).join("")}</div>`
           : "";
@@ -2208,7 +2231,7 @@ function buildQuestionCardHtml(q, idx) {
           ${(userAns && !isReviewingMode()) ? `<button class="btn btn-sm" data-reset-q="${escapeHtml(q.id)}" data-idx="${idx}">↺ 重做本题</button>` : ""}
         </div>
       </div>
-      ${revealed && q.analysis ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.7;color:var(--text-2);"><b>解析：</b>${escapeHtml(q.analysis)}</div>` : ""}
+      ${revealed && (q.analysis || (q.analysisImages && q.analysisImages.length)) ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.75;color:var(--text-2);white-space:pre-line;"><b>解析：</b>${escapeHtml(q.analysis || "")}${(q.analysisImages && q.analysisImages.length) ? `<div class="q-fig-wrap" style="margin-top:8px;">${q.analysisImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" alt="解析配图${i + 1}" loading="lazy" />`).join("")}</div>` : ""}</div>` : ""}
       <div class="note-box-wrap ${noteVal ? "" : "hidden"}" id="notewrap-${escapeHtml(q.id)}">
         <textarea class="note-textarea" data-note-q="${escapeHtml(q.id)}" placeholder="记下解题思路、图形规律、逻辑公式或错因总结（自动保存）...">${escapeHtml(noteVal)}</textarea>
       </div>
