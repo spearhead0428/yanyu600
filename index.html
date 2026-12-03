@@ -953,6 +953,7 @@ html[data-theme="dark"] .tool-btn.review-clear {
   .brand-sub, .hide-sm, .kbd { display: none !important; }
   body.in-quiz .brand { display: none !important; }
   body.in-quiz #btnToggleToolbarTop,
+  body.in-quiz #btnCloudUploadTop,
   body.in-quiz #btnTheme,
   body.in-quiz #btnSheetMobile { display: none !important; }
   body.in-quiz .timer-sub { display: none !important; }
@@ -1046,6 +1047,7 @@ html[data-theme="dark"] .tool-btn.review-clear {
   </div>
 
   <div class="topbar-right">
+    <button class="btn btn-sm hidden" id="btnCloudUploadTop" style="border-color:var(--primary-border);color:var(--primary);background:var(--primary-soft);" title="一键上传当前做题进度与批注到云端（右键可打开同步设置）">☁️ 上传云端</button>
     <button class="btn btn-sm hidden" id="btnToggleToolbarTop" title="显示/隐藏涂改工具栏 (快捷键 T)"><span class="tool-pill-dot" id="topToolDot"></span> 工具栏</button>
     <button class="btn btn-sm hide-sm" id="btnFontDec" title="缩小字号">A-</button>
     <button class="btn btn-sm hide-sm" id="btnFontInc" title="放大字号">A+</button>
@@ -1173,6 +1175,10 @@ html[data-theme="dark"] .tool-btn.review-clear {
     <div class="sheet-grid" id="sheetGrid"></div>
     <div class="sheet-foot">
       <button class="btn btn-primary" id="btnSubmitSheet">交卷并查看评估报告</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="btnCloudUploadSheet" style="flex:1;border-color:var(--primary-border);color:var(--primary);background:var(--primary-soft);" title="一键将当前做题进度与批注上传到云端">☁️ 上传云端</button>
+        <button class="btn btn-sm" id="btnOpenSyncQuiz" title="打开跨设备同步设置（拉取/配对链接/导出备份）">⚙ 同步</button>
+      </div>
       <button class="btn btn-sm hidden" id="btnClearAllReviewSheet" style="color:#862E9C;border-color:rgba(156,54,181,0.35);background:rgba(156,54,181,0.08);">🧹 清空本套复盘批注</button>
       <button class="btn btn-sm btn-danger" id="btnResetDeck">↺ 重做本套题</button>
     </div>
@@ -1767,6 +1773,7 @@ function renderDashboard() {
   $("navDeckTitle").classList.add("hidden");
   $("quizTopCenter").classList.add("hidden");
   $("btnToggleToolbarTop").classList.add("hidden");
+  $("btnCloudUploadTop")?.classList.add("hidden");
   $("btnSheetMobile").classList.add("hidden");
   $("btnSubmitTop").classList.add("hidden");
 
@@ -1912,6 +1919,7 @@ function startDeck(deck, key, title, jumpIdx = null) {
   $("navDeckTitle").textContent = title.replace(` · ${activeBank.name}`, "");
   $("quizTopCenter").classList.remove("hidden");
   $("btnToggleToolbarTop").classList.remove("hidden");
+  $("btnCloudUploadTop")?.classList.remove("hidden");
   $("btnSheetMobile").classList.remove("hidden");
   $("btnSubmitTop").classList.remove("hidden");
 
@@ -4194,6 +4202,53 @@ $("btnResumeTimer").addEventListener("click", () => togglePause(false));
 $("btnTimerConfig").addEventListener("click", openTimerConfigModal);
 $("btnShortcuts").addEventListener("click", openShortcutsModal);
 $("btnScrollTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+let quizCloudUploading = false;
+async function quickCloudUploadFromQuiz() {
+  if (quizCloudUploading) return;
+  flushStateNow();
+  if (!cleanToken(syncCfg.token)) {
+    closeMobileSheet();
+    openSyncCenterModal();
+    showToast("请先配置 GitHub Token，之后即可在做题页一键上传云端");
+    return;
+  }
+  quizCloudUploading = true;
+  const btns = [$("btnCloudUploadTop"), $("btnCloudUploadSheet")].filter(Boolean);
+  btns.forEach(b => { b.disabled = true; b.textContent = "⏳ 上传中…"; });
+  const ok = await pushToGitHubGist(false);
+  quizCloudUploading = false;
+  if (ok) {
+    btns.forEach(b => {
+      b.disabled = false;
+      b.textContent = "✓ 已上传";
+      b.style.color = "var(--green)";
+      b.style.borderColor = "var(--green-border)";
+      b.style.background = "var(--green-soft)";
+    });
+    setTimeout(() => {
+      btns.forEach(b => {
+        b.textContent = "☁️ 上传云端";
+        b.style.color = "var(--primary)";
+        b.style.borderColor = "var(--primary-border)";
+        b.style.background = "var(--primary-soft)";
+      });
+    }, 1800);
+  } else {
+    btns.forEach(b => { b.disabled = false; b.textContent = "☁️ 上传云端"; });
+  }
+}
+
+$("btnCloudUploadTop")?.addEventListener("click", quickCloudUploadFromQuiz);
+$("btnCloudUploadTop")?.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  openSyncCenterModal();
+});
+$("btnCloudUploadSheet")?.addEventListener("click", quickCloudUploadFromQuiz);
+$("btnOpenSyncQuiz")?.addEventListener("click", () => {
+  closeMobileSheet();
+  openSyncCenterModal();
+});
 
 $("btnSubmitTop").addEventListener("click", submitDeck);
 $("btnSubmitSheet").addEventListener("click", submitDeck);
