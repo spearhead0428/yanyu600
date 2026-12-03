@@ -681,6 +681,15 @@ html[data-theme="dark"] .flag-btn.review-clear,
 html[data-theme="dark"] .tool-btn.review-clear {
   color: #E599F7; background: rgba(218, 119, 242, 0.15); border-color: rgba(218, 119, 242, 0.38);
 }
+.clear-slot-btn.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+.tool-btn.review-clear.is-empty,
+.btn.review-clear.is-empty {
+  opacity: 0.42;
+  pointer-events: none;
+}
 .option-item.eliminated { opacity: 0.48; background: var(--surface-2); }
 .option-item.eliminated .opt-text { text-decoration: line-through; color: var(--text-3); }
 .option-item.selected { border-color: var(--primary); background: var(--primary-soft); }
@@ -2069,8 +2078,8 @@ function renderFullFeed() {
         const pHasDraw = pStrokes.length > 0;
         const pHasReviewDraw = pStrokes.some(s => s && s.review);
         const pClearBtnHtml = pReview
-          ? `<button class="btn btn-sm review-clear ${pHasReviewDraw ? "" : "hidden"}" id="btn-clear-rev-${escapeHtml(q.passageId)}" data-clear-review-draw="${escapeHtml(q.passageId)}" title="清空本材料复盘批注（保留做题原批注）">🧹 清复盘批注</button>`
-          : `<button class="btn btn-sm ${pHasDraw ? "" : "hidden"}" id="btn-clear-q-${escapeHtml(q.passageId)}" data-clear-draw="${escapeHtml(q.passageId)}">🗑 清空材料涂改</button>`;
+          ? `<button class="btn btn-sm review-clear clear-slot-btn ${pHasReviewDraw ? "" : "is-empty"}" id="btn-clear-rev-${escapeHtml(q.passageId)}" data-clear-review-draw="${escapeHtml(q.passageId)}" title="清空本材料复盘批注（保留做题原批注）">🧹 清复盘批注</button>`
+          : `<button class="btn btn-sm clear-slot-btn ${pHasDraw ? "" : "is-empty"}" id="btn-clear-q-${escapeHtml(q.passageId)}" data-clear-draw="${escapeHtml(q.passageId)}">🗑 清空材料涂改</button>`;
         pStage.innerHTML = `
           <div class="passage-head">
             <div class="passage-title">${pKindLabel}（第 ${firstNo}–${lastNo} 题共用${q.source ? " · " + escapeHtml(q.source) : ""}）</div>
@@ -2191,8 +2200,8 @@ function buildQuestionCardHtml(q, idx) {
     : `<span>未作答</span>`;
 
   const clearBtnHtml = inReview
-    ? `<button class="flag-btn review-clear ${hasReviewDraw ? "" : "hidden"}" id="btn-clear-rev-${escapeHtml(q.id)}" data-clear-review-draw="${escapeHtml(q.id)}" title="清空本题复盘批注（保留做题原批注）">🧹 清复盘批注</button>`
-    : `<button class="flag-btn ${hasDraw ? "" : "hidden"}" id="btn-clear-q-${escapeHtml(q.id)}" data-clear-draw="${escapeHtml(q.id)}" title="清空本题涂改">🗑 清涂改</button>`;
+    ? `<button class="flag-btn review-clear clear-slot-btn ${hasReviewDraw ? "" : "is-empty"}" id="btn-clear-rev-${escapeHtml(q.id)}" data-clear-review-draw="${escapeHtml(q.id)}" title="清空本题复盘批注（保留做题原批注，画笔模式下可右键点击）">🧹 清复盘批注</button>`
+    : `<button class="flag-btn clear-slot-btn ${hasDraw ? "" : "is-empty"}" id="btn-clear-q-${escapeHtml(q.id)}" data-clear-draw="${escapeHtml(q.id)}" title="清空本题涂改（画笔模式下可右键点击）">🗑 清涂改</button>`;
 
   return `
     <div class="question-stage" data-draw-key="${escapeHtml(q.id)}">
@@ -2380,9 +2389,10 @@ function bindCanvasStage(stageEl, drawKey, qId) {
         selectOptionForQuestion(optEl.dataset.optQ, Number(optEl.dataset.optIdx), optEl.dataset.letter);
         return;
       }
-      // Also allow right/middle click on star/mark/note/clear-review/collapse/pin buttons underneath
-      const actionBtn = stack.find(el => el.matches && el.matches("[data-star-q], [data-mark-q], [data-note-toggle], [data-toggle-passage], [data-pin-passage], [data-clear-review-draw]"));
-      if (actionBtn) actionBtn.click();
+      // Also allow right/middle click on star/mark/note/clear-draw/clear-review/collapse/pin buttons underneath
+      const actionSel = "[data-star-q], [data-mark-q], [data-note-toggle], [data-toggle-passage], [data-pin-passage], [data-clear-draw], [data-clear-review-draw]";
+      const actionBtn = stack.map(el => (el && el.closest) ? el.closest(actionSel) : null).find(Boolean);
+      if (actionBtn && !actionBtn.classList.contains("is-empty")) actionBtn.click();
       return;
     }
 
@@ -2492,19 +2502,36 @@ function bindCanvasStage(stageEl, drawKey, qId) {
   penCanvas.addEventListener("pointercancel", finishStroke);
 }
 
+function syncReviewClearToolbarState() {
+  const isRev = getActivePenPaletteMode();
+  const hasAnyRev = hasAnyDeckReviewDrawings();
+  const topClr = $("btnClearAllReview");
+  if (topClr) {
+    topClr.classList.toggle("hidden", !isRev);
+    topClr.classList.toggle("is-empty", !hasAnyRev);
+    topClr.disabled = !hasAnyRev;
+  }
+  const sheetClr = $("btnClearAllReviewSheet");
+  if (sheetClr) {
+    sheetClr.classList.toggle("hidden", !isRev);
+    sheetClr.classList.toggle("is-empty", !hasAnyRev);
+    sheetClr.disabled = !hasAnyRev;
+  }
+}
+
 function updateClearBtnVisibility(drawKey) {
   const strokes = state.drawings[drawKey] || [];
   const btn = $(`btn-clear-q-${drawKey}`);
   if (btn) {
-    btn.classList.toggle("hidden", strokes.length === 0);
+    btn.classList.remove("hidden");
+    btn.classList.toggle("is-empty", strokes.length === 0);
   }
   const revBtn = $(`btn-clear-rev-${drawKey}`);
   if (revBtn) {
-    revBtn.classList.toggle("hidden", !strokes.some(s => s && s.review));
+    revBtn.classList.remove("hidden");
+    revBtn.classList.toggle("is-empty", !strokes.some(s => s && s.review));
   }
-  const hasAnyRev = hasAnyDeckReviewDrawings();
-  $("btnClearAllReview")?.classList.toggle("hidden", !hasAnyRev);
-  $("btnClearAllReviewSheet")?.classList.toggle("hidden", !hasAnyRev);
+  syncReviewClearToolbarState();
 }
 
 function resizeSingleCanvas(drawKey) {
@@ -2837,9 +2864,7 @@ function renderDrawToolbar() {
 
   const isRev = getActivePenPaletteMode();
   $("reviewModePill")?.classList.toggle("hidden", !isRev);
-  const hasAnyRev = hasAnyDeckReviewDrawings();
-  $("btnClearAllReview")?.classList.toggle("hidden", !hasAnyRev);
-  $("btnClearAllReviewSheet")?.classList.toggle("hidden", !hasAnyRev);
+  syncReviewClearToolbarState();
 
   const isHL = activeTool === "highlighter";
   const palette = isHL ? (isRev ? REVIEW_HL_COLORS : HL_COLORS) : (isRev ? REVIEW_PEN_COLORS : PEN_COLORS);
