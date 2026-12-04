@@ -2096,7 +2096,7 @@ function renderFullFeed() {
         pStage.id = `pstage-${q.passageId}`;
         const pKindLabel = q.bankId === "yanyu600" ? "📖 篇章阅读材料" : ((q.bankId === "panduan600" || q.bankId === "zhenti304" || q.bankId === "luoji68") ? `🧩 综合推理材料（${groupQs.length === 2 ? "一拖二" : groupQs.length === 5 ? "一拖五" : `一拖${groupQs.length}`}）` : "📄 共用材料");
         const pImgsHtml = (q.passageImages && q.passageImages.length)
-          ? `<div class="q-fig-wrap">${q.passageImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" alt="材料图示${i + 1}" loading="lazy" />`).join("")}</div>`
+          ? `<div class="q-fig-wrap">${q.passageImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" data-orig-src="${escapeHtml(src)}" alt="材料图示${i + 1}" />`).join("")}</div>`
           : "";
         const pReview = isReviewingMode();
         const pStrokes = state.drawings[q.passageId] || [];
@@ -2128,13 +2128,7 @@ function renderFullFeed() {
 
         const canvasWrap = pStage.querySelector(".passage-canvas-wrap");
         bindCanvasStage(canvasWrap, q.passageId, null);
-        pStage.querySelectorAll("img").forEach(img => {
-          img.addEventListener("load", () => {
-            resizeSingleCanvas(q.passageId);
-            redrawSingleCanvas(q.passageId);
-            updateStickyPassageOffsets();
-          });
-        });
+        attachImgResilience(pStage, q.passageId, true);
       }
     } else {
       lastPassageId = null;
@@ -2151,12 +2145,7 @@ function renderFullFeed() {
 
     const stage = wrap.querySelector(".question-stage");
     bindCanvasStage(stage, String(q.id), q.id);
-    stage.querySelectorAll("img").forEach(img => {
-      img.addEventListener("load", () => {
-        resizeSingleCanvas(String(q.id));
-        redrawSingleCanvas(String(q.id));
-      });
-    });
+    attachImgResilience(wrap, String(q.id), false);
     visibleCardObserver.observe(wrap);
   });
 
@@ -2202,7 +2191,7 @@ function buildQuestionCardHtml(q, idx) {
     }
     const optImgSrc = hasOptImgs ? q.optionImages[letter] : "";
     const optBody = optImgSrc
-      ? `<img class="opt-fig-img" src="${escapeHtml(optImgSrc)}" alt="选项${letter}" loading="lazy" />`
+      ? `<img class="opt-fig-img" src="${escapeHtml(optImgSrc)}" data-orig-src="${escapeHtml(optImgSrc)}" alt="选项${letter}" />`
       : `<span class="opt-text">${escapeHtml(q.options[letter] || "")}</span>`;
     const elimCtrlHtml = inReview
       ? (elimMap[letter] ? `<span class="opt-elim-locked" title="做题时已排除（复盘模式已锁定，不可更改）">🔒 已排除</span>` : "")
@@ -2217,7 +2206,7 @@ function buildQuestionCardHtml(q, idx) {
   }).join("");
 
   const stemImgsHtml = (q.stemImages && q.stemImages.length)
-    ? `<div class="q-fig-wrap">${q.stemImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" alt="题目图示${i + 1}" loading="lazy" />`).join("")}</div>`
+    ? `<div class="q-fig-wrap">${q.stemImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" data-orig-src="${escapeHtml(src)}" alt="题目图示${i + 1}" />`).join("")}</div>`
     : "";
 
   const userDisp = userAns
@@ -2265,12 +2254,63 @@ function buildQuestionCardHtml(q, idx) {
           ${(userAns && !isReviewingMode()) ? `<button class="btn btn-sm" data-reset-q="${escapeHtml(q.id)}" data-idx="${idx}">↺ 重做本题</button>` : ""}
         </div>
       </div>
-      ${revealed && (q.analysis || (q.analysisImages && q.analysisImages.length)) ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.75;color:var(--text-2);white-space:pre-line;"><b>解析：</b>${escapeHtml(q.analysis || "")}${(q.analysisImages && q.analysisImages.length) ? `<div class="q-fig-wrap" style="margin-top:8px;">${q.analysisImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" alt="解析配图${i + 1}" loading="lazy" />`).join("")}</div>` : ""}</div>` : ""}
+      ${revealed && (q.analysis || (q.analysisImages && q.analysisImages.length)) ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.75;color:var(--text-2);white-space:pre-line;"><b>解析：</b>${escapeHtml(q.analysis || "")}${(q.analysisImages && q.analysisImages.length) ? `<div class="q-fig-wrap" style="margin-top:8px;">${q.analysisImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" data-orig-src="${escapeHtml(src)}" alt="解析配图${i + 1}" />`).join("")}</div>` : ""}</div>` : ""}
       <div class="note-box-wrap ${noteVal ? "" : "hidden"}" id="notewrap-${escapeHtml(q.id)}">
         <textarea class="note-textarea" data-note-q="${escapeHtml(q.id)}" placeholder="记下解题思路、图形规律、逻辑公式或错因总结（自动保存）...">${escapeHtml(noteVal)}</textarea>
       </div>
     </div>
   `;
+}
+
+function attachImgResilience(rootEl, drawKey, isPassage = false) {
+  if (!rootEl) return;
+  const GH_FALLBACK_BASE = "https://spearhead0428.github.io/yanyu600/";
+  rootEl.querySelectorAll("img").forEach(img => {
+    const origSrc = img.dataset.origSrc || img.getAttribute("src") || "";
+    const onOk = () => {
+      const btn = img.nextElementSibling;
+      if (btn && btn.classList.contains("img-retry-btn")) btn.remove();
+      img.style.display = "";
+      if (drawKey) {
+        resizeSingleCanvas(drawKey);
+        redrawSingleCanvas(drawKey);
+        if (isPassage) updateStickyPassageOffsets();
+      }
+    };
+    img.addEventListener("load", onOk);
+    img.addEventListener("error", () => {
+      if (!origSrc || origSrc.startsWith("data:")) return;
+      const attempt = Number(img.dataset.retry || "0") + 1;
+      img.dataset.retry = String(attempt);
+      if (attempt <= 3) {
+        const delay = attempt === 1 ? 900 : attempt === 2 ? 2200 : 4200;
+        const base = (location.protocol === "file:" && attempt >= 2 && origSrc.startsWith("banks/"))
+          ? (GH_FALLBACK_BASE + origSrc)
+          : origSrc;
+        const sep = base.includes("?") ? "&" : "?";
+        setTimeout(() => { img.src = `${base}${sep}r=${attempt}_${Date.now()}`; }, delay);
+      } else {
+        if (!img.nextElementSibling || !img.nextElementSibling.classList.contains("img-retry-btn")) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm img-retry-btn";
+          btn.style.cssText = "margin-top:6px;color:var(--orange);border-color:var(--orange-border);background:var(--orange-soft);";
+          btn.textContent = "🔄 图示加载失败，点击重新加载";
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            img.dataset.retry = "0";
+            btn.textContent = "⏳ 正在重新加载…";
+            const sep = origSrc.includes("?") ? "&" : "?";
+            img.src = `${origSrc}${sep}manual=${Date.now()}`;
+          });
+          img.insertAdjacentElement("afterend", btn);
+        }
+      }
+    });
+    if (img.complete && img.naturalWidth === 0 && origSrc && !origSrc.startsWith("data:")) {
+      img.dispatchEvent(new Event("error"));
+    }
+  });
 }
 
 function refreshSingleQuestionCard(idx) {
@@ -2289,12 +2329,7 @@ function refreshSingleQuestionCard(idx) {
   }
   const newStage = wrap.querySelector(".question-stage");
   bindCanvasStage(newStage, String(q.id), q.id);
-  newStage.querySelectorAll("img").forEach(img => {
-    img.addEventListener("load", () => {
-      resizeSingleCanvas(String(q.id));
-      redrawSingleCanvas(String(q.id));
-    });
-  });
+  attachImgResilience(wrap, String(q.id), false);
   requestAnimationFrame(() => {
     resizeSingleCanvas(String(q.id));
     redrawSingleCanvas(String(q.id));
