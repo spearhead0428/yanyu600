@@ -1565,9 +1565,9 @@ function isChapterDeckKey(key) {
 let syncCfg = loadSyncCfg();
 function loadSyncCfg() {
   try {
-    return Object.assign({ token: "", gistId: "", autoSync: false, lastSyncAt: 0 }, JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}"));
+    return Object.assign({ token: "", gistId: "", autoSync: false, lastSyncAt: 0, rateLimitUntil: 0 }, JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}"));
   } catch (e) {
-    return { token: "", gistId: "", autoSync: false, lastSyncAt: 0 };
+    return { token: "", gistId: "", autoSync: false, lastSyncAt: 0, rateLimitUntil: 0 };
   }
 }
 function saveSyncCfg() {
@@ -1593,6 +1593,12 @@ function loadState() {
 
 let saveTimer = null;
 let cloudSyncTimer = null;
+let cloudPushInFlight = false;
+let lastAutoPushAt = 0;
+let lastPushedUpdatedAt = 0;
+const AUTO_CLOUD_DEBOUNCE_MS = 20000;     // Wait 20s after last edit before auto-uploading
+const AUTO_CLOUD_MIN_INTERVAL_MS = 90000; // At most 1 auto-upload per 90s to never hit GitHub 403 rate limit
+
 function flushStateNow() {
   clearTimeout(saveTimer);
   try {
@@ -1601,7 +1607,19 @@ function flushStateNow() {
     showToast("本地存储空间接近上限，建议点击「跨设备同步/备份」导出");
   }
 }
-function saveState(immediate = false) {
+function scheduleAutoCloudPush() {
+  if (!syncCfg.autoSync || !syncCfg.token) return;
+  const now = Date.now();
+  if (syncCfg.rateLimitUntil && now < syncCfg.rateLimitUntil) return;
+  clearTimeout(cloudSyncTimer);
+  const sinceLast = now - lastAutoPushAt;
+  const waitMs = Math.max(AUTO_CLOUD_DEBOUNCE_MS, sinceLast < AUTO_CLOUD_MIN_INTERVAL_MS ? (AUTO_CLOUD_MIN_INTERVAL_MS - sinceLast) : 0);
+  cloudSyncTimer = setTimeout(() => {
+    if (state.updatedAt && state.updatedAt === lastPushedUpdatedAt) return;
+    pushToGitHubGist(true);
+  }, waitMs);
+}
+function saveState(immediate = false, skipCloud = false) {
   state.updatedAt = Date.now();
   clearTimeout(saveTimer);
   if (immediate) {
@@ -1609,9 +1627,8 @@ function saveState(immediate = false) {
   } else {
     saveTimer = setTimeout(flushStateNow, 220);
   }
-  if (syncCfg.autoSync && syncCfg.token) {
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => pushToGitHubGist(true), 4500);
+  if (!skipCloud) {
+    scheduleAutoCloudPush();
   }
 }
 window.addEventListener("pagehide", flushStateNow);
@@ -2971,7 +2988,8 @@ function startTimer() {
     sessionElapsedSec++;
     state.qTimes[q.id] = (state.qTimes[q.id] || 0) + 1;
     updateTimerDisplay();
-    if (sessionElapsedSec % 5 === 0) saveState();
+    // Timer ticks only persist to localStorage (skipCloud=true) to avoid triggering GitHub API rate limits!
+    if (sessionElapsedSec % 5 === 0) saveState(false, true);
   }, 1000);
 }
 
@@ -3366,7 +3384,13 @@ function validateSyncInputs(silent = false) {
 
 async function pushToGitHubGist(silent = false) {
   if (!validateSyncInputs(silent)) return false;
+  if (cloudPushInFlight) return false;
+  const now = Date.now();
+  if (silent && syncCfg.rateLimitUntil && now < syncCfg.rateLimitUntil) return false;
+  cloudPushInFlight = true;
+  clearTimeout(cloudSyncTimer);
   try {
+    const pushedTs = state.updatedAt || Date.now();
     const payload = {
       description: "粉笔风格刷题同步数据 - 言语理解与表达600题",
       public: false,
@@ -3392,17 +3416,32 @@ async function pushToGitHubGist(silent = false) {
       try { const errJson = await resp.json(); detail = errJson.message || ""; } catch (e) {}
       if (resp.status === 401) throw new Error("HTTP 401（Token 无效、已过期，或填成了密码/Fine-grained Token，请重新生成 ghp_ 开头的 Classic Token）");
       if (resp.status === 404) throw new Error("HTTP 404（Gist ID 不存在或不属于当前 Token 账号；可清空 Gist ID 框重新上传自动新建）");
+      if (resp.status === 403 || resp.status === 429) {
+        const resetSec = Number(resp.headers.get("X-RateLimit-Reset") || 0);
+        const retryAfterSec = Number(resp.headers.get("Retry-After") || 0);
+        const untilMs = resetSec > 0 ? (resetSec * 1000) : (Date.now() + Math.max(retryAfterSec, 600) * 1000);
+        syncCfg.rateLimitUntil = untilMs;
+        saveSyncCfg();
+        const dt = new Date(untilMs);
+        const hhmm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        throw new Error(`GitHub 接口触发频率限制（预计 ${hhmm} 自动恢复；本地进度已保存，急需换设备可点「同步→导出带进度 HTML / 复制同步码」）`);
+      }
       throw new Error(`HTTP ${resp.status}${detail ? " " + detail : ""}`);
     }
     const data = await resp.json();
     if (!syncCfg.gistId && data.id) syncCfg.gistId = data.id;
     syncCfg.lastSyncAt = Date.now();
+    syncCfg.rateLimitUntil = 0;
+    lastAutoPushAt = Date.now();
+    lastPushedUpdatedAt = pushedTs;
     saveSyncCfg();
     if (!silent) showToast("☁️ 已成功上传同步到 GitHub Gist 云端！");
     return true;
   } catch (err) {
     if (!silent) showToast(`云端上传失败：${err.message}`);
     return false;
+  } finally {
+    cloudPushInFlight = false;
   }
 }
 
