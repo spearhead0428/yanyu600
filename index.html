@@ -297,6 +297,15 @@ body.in-quiz .brand-sub { display: none; }
 .ch-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-3); }
 .ch-actions { display: flex; gap: 8px; margin-top: 2px; }
 .ch-actions .btn { flex: 1; }
+.dash-footer {
+  margin-top: 26px; padding: 10px 0 4px;
+  text-align: center; font-size: 12.5px; color: var(--text-3);
+  letter-spacing: 0.2px;
+}
+.dash-footer b {
+  color: var(--text-2); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Quiz Workspace Layout */
 .quiz-shell {
@@ -1086,6 +1095,12 @@ html[data-theme="dark"] .tool-btn.review-clear {
   </section>
 
   <section class="chapter-grid" id="chapterGrid"></section>
+
+  <footer class="dash-footer" id="dashFooter" aria-label="站点访问统计">
+    <span id="busuanzi_container_site_uv" style="display:none;">👥 累计访客 <b id="busuanzi_value_site_uv">-</b> 人</span>
+    <span id="bszSep" style="display:none;margin:0 8px;opacity:.5;">·</span>
+    <span id="busuanzi_container_site_pv" style="display:none;">👀 总访问 <b id="busuanzi_value_site_pv">-</b> 次</span>
+  </footer>
 </main>
 
 <!-- QUIZ VIEW (CONTINUOUS SCROLL) -->
@@ -4452,9 +4467,34 @@ document.addEventListener("keydown", (e) => {
   else if (k === "d" || k === "4") { const q = currentDeck[activeIdx]; if (q) selectOptionForQuestion(q.id, activeIdx, "D"); }
 });
 
+// Busuanzi (不蒜子) online-only visitor stats (skipped on file:// offline mode)
+function initBusuanziStats() {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  const uvBox = $("busuanzi_container_site_uv");
+  const pvBox = $("busuanzi_container_site_pv");
+  const sep = $("bszSep");
+  if (!uvBox || !pvBox) return;
+  const syncSep = () => {
+    if (!sep) return;
+    const bothVisible = uvBox.style.display !== "none" && pvBox.style.display !== "none";
+    sep.style.display = bothVisible ? "inline" : "none";
+  };
+  try {
+    const mo = new MutationObserver(syncSep);
+    mo.observe(uvBox, { attributes: true, attributeFilter: ["style"] });
+    mo.observe(pvBox, { attributes: true, attributeFilter: ["style"] });
+  } catch {}
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+  s.onerror = () => {};
+  document.body.appendChild(s);
+}
+
 // Init
 applyThemeAndFont();
 renderDashboard();
+initBusuanziStats();
 (async () => {
   await loadCustomBanksFromDB();
   const targetId = state.activeBankId || "yanyu600";
