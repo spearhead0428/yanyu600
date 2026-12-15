@@ -517,6 +517,182 @@ body.tool-eraser .draw-canvas-pen {
   touch-action: none;
   cursor: var(--draw-cursor, crosshair);
 }
+body.tool-text .draw-canvas-pen {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: text;
+}
+.tool-btn.active-text {
+  background: #E6FCF5; color: #087F5B; border-color: #63E6BE;
+}
+html[data-theme="dark"] .tool-btn.active-text {
+  background: rgba(18, 184, 134, 0.22); color: #63E6BE; border-color: rgba(99, 230, 190, 0.45);
+}
+
+/* Inline Floating Canvas Text Input */
+.canvas-text-editor {
+  position: absolute;
+  z-index: 25;
+  min-width: 72px;
+  max-width: 85%;
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 1.5px dashed var(--primary);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 16px rgba(18, 38, 63, 0.16);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.35;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  white-space: pre;
+}
+html[data-theme="dark"] .canvas-text-editor {
+  background: rgba(24, 28, 36, 0.95);
+}
+
+/* Expandable Dotted Scratchpad Whiteboard (inside .question-stage, shares canvas!) */
+.scratch-pad-wrap {
+  margin-top: 16px;
+  border-top: 1.5px dashed var(--border-strong);
+  padding-top: 10px;
+}
+.scratch-pad-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 12px; color: var(--text-3);
+}
+.scratch-pad-bar-left { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-2); }
+.scratch-pad-bar-right { display: flex; align-items: center; gap: 6px; }
+.scratch-mini-btn {
+  height: 24px; padding: 0 8px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 3px;
+  cursor: pointer;
+}
+.scratch-mini-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.scratch-mini-btn.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.scratch-pad-surface {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  background-image: radial-gradient(circle, rgba(130, 148, 175, 0.42) 1.15px, transparent 1.15px);
+  background-size: 20px 20px;
+}
+html[data-theme="eyecare"] .scratch-pad-surface {
+  background-color: #F4EFE1;
+  background-image: radial-gradient(circle, rgba(145, 134, 110, 0.38) 1.15px, transparent 1.15px);
+}
+html[data-theme="dark"] .scratch-pad-surface {
+  background-color: #161A22;
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.25) 1.15px, transparent 1.15px);
+}
+.scratch-watermark {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; color: var(--text-3); opacity: 0.72;
+  pointer-events: none; user-select: none; text-align: center; padding: 0 14px;
+}
+.scratch-pad-surface.has-strokes .scratch-watermark { opacity: 0; }
+
+/* Linked Keyboard Equation/Draft Box (below .question-stage so always clickable even in pen mode!) */
+.q-draft-box {
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.draft-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.draft-bar-title {
+  font-size: 12px; font-weight: 700; color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.draft-sym-group {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.sym-btn {
+  min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 5px; font-size: 12.5px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.sym-btn:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+.draft-textarea {
+  width: 100%;
+  min-height: 62px;
+  max-height: 260px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+}
+.draft-textarea:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(37, 119, 255, 0.10);
+}
+.draft-calc-row {
+  margin-top: 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; color: var(--text-3);
+}
+.draft-calc-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 9px; border-radius: 99px;
+  background: var(--green-soft); border: 1px solid var(--green-border);
+  color: var(--green); font-weight: 700; font-size: 12.5px;
+  cursor: pointer;
+}
+.draft-calc-chip:hover { filter: brightness(0.96); }
+
+/* Quick Single-Question Answer Recording Pills (for keyless banks like shuliang) */
+.quick-ans-bar {
+  display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.quick-ans-pill {
+  min-width: 28px; height: 26px; padding: 0 7px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2);
+  cursor: pointer;
+}
+.quick-ans-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.quick-ans-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* Full-width cropped stem images (shuliang) */
+.q-fig-img.full-stem-img {
+  width: 100%;
+  border: none;
+  padding: 2px 0;
+  border-radius: 6px;
+}
+html[data-theme="eyecare"] .q-fig-img.full-stem-img {
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] .q-fig-img.full-stem-img {
+  background: #FFFFFF;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
 .toolbar-sticky.collapsed-bar { display: none; }
 .tool-pill-dot {
   width: 8px; height: 8px; border-radius: 50%; display: inline-block;
@@ -1115,6 +1291,7 @@ html[data-theme="dark"] .tool-btn.review-clear {
           <button class="tool-btn" data-tool="highlighter" title="荧光笔（再按 H 关闭）">🖍️ 荧光笔 <span class="kbd">H</span></button>
           <button class="tool-btn" data-tool="pen" title="自由画笔（再按 P 关闭）">✏️ 画笔 <span class="kbd">P</span></button>
           <button class="tool-btn" data-tool="line" title="直线/下划线（再按 L 关闭）">📏 直线 <span class="kbd">L</span></button>
+          <button class="tool-btn" data-tool="text" title="任意点文字标注：点击画布直接打字，可拖动/双击修改/右键删除（再按 X 关闭）">🔤 文字 <span class="kbd">X</span></button>
           <button class="tool-btn" data-tool="eraser" title="橡皮擦（再按 E 关闭）">🧹 橡皮 <span class="kbd">E</span></button>
         </div>
 
@@ -1127,6 +1304,7 @@ html[data-theme="dark"] .tool-btn.review-clear {
           <button class="tool-btn" id="btnUndo" title="撤销上一笔 (Ctrl+Z)">↩ 撤销</button>
           <button class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)">↪ 重做</button>
           <button class="tool-btn" id="btnToggleStrokes" title="隐藏/显示全部涂改">👁 显隐</button>
+          <button class="tool-btn" id="btnToggleScratchpad" title="展开/收起每题草稿白板与键盘列式区（数量关系默认开启）">📐 草稿区</button>
           <button class="tool-btn review-clear hidden" id="btnClearAllReview" title="一键清空本套题所有复盘批注（做题原批注已锁定不受影响）">🧹 清复盘</button>
           <button class="tool-btn" id="btnShortcuts" title="快捷键说明">⌨</button>
           <button class="tool-btn" id="btnHideToolbar" title="隐藏工具栏 (快捷键 T)">▴ 隐藏</button>
@@ -1158,7 +1336,10 @@ html[data-theme="dark"] .tool-btn.review-clear {
   <aside class="sheet-sidebar" id="sheetSidebar">
     <div class="sheet-head">
       <span class="sheet-title">答题卡 <span id="sheetProg" style="color:var(--primary);font-size:13px;">0/40</span></span>
-      <button class="btn btn-sm" id="btnViewReport">📊 报告</button>
+      <div style="display:flex;gap:5px;">
+        <button class="btn btn-sm" id="btnBatchAnswerSheet" title="快速批量录入/修改本套题标准答案">🔑 录答案</button>
+        <button class="btn btn-sm" id="btnViewReport">📊 报告</button>
+      </div>
     </div>
     <div class="mobile-sheet-settings">
       <div class="mobile-sheet-row">
@@ -1211,6 +1392,7 @@ html[data-theme="dark"] .tool-btn.review-clear {
     <div class="tool-group" id="mobColorSwatches"></div>
     <div class="tool-group" id="mobSizeButtons"></div>
     <button class="btn btn-sm" id="mobBtnLine" data-tool="line">📏 直线</button>
+    <button class="btn btn-sm" id="mobBtnText" data-tool="text">🔤 文字</button>
   </div>
   <div class="mobile-bar-grid">
     <button class="mob-tool-btn active" data-tool="cursor"><span class="ico">🖱️</span><span>答题</span></button>
@@ -1276,9 +1458,116 @@ const DEFAULT_STATE = {
   starred: {},
   marked: {},
   notes: {},
-  drawings: {},     // { [drawKey: string]: Array<Stroke> } (qId or passageId)
+  drawings: {},     // { [drawKey: string]: Array<Stroke> } (qId or passageId; supports pen/hl/line/text)
+  customAnswers: {},  // { [qId: string]: "A"|"B"|"C"|"D" } (for keyless banks like shuliang)
+  scratchDrafts: {},  // { [qId: string]: string } (per-question keyboard equation/derivation draft)
+  scratchHeights: {}, // { [qId: string]: number } (per-question scratchpad whiteboard height in px)
+  scratchpadMode: "auto", // "auto" (on for shuliang) | "on" | "off"
+  autoCalcEnabled: false,
   lastChapterPos: {}
 };
+
+function getQuestionAnswer(q) {
+  if (!q) return "";
+  const custom = state && state.customAnswers && state.customAnswers[q.id];
+  if (custom && /^[A-D]$/.test(custom)) return custom;
+  return (q.answer && /^[A-D]$/.test(q.answer)) ? q.answer : "";
+}
+
+function isScratchpadActiveForDeck() {
+  if (state.scratchpadMode === "on") return true;
+  if (state.scratchpadMode === "off") return false;
+  const bank = (currentDeck && currentDeck[0])
+    ? (BANK_REGISTRY.get(currentDeck[0].bankId) || getActiveBank())
+    : getActiveBank();
+  return Boolean(bank && (bank.defaultScratchpad || bank.id === "shuliang"));
+}
+
+// Safe arithmetic evaluator for optional live "=" draft calculation (zero eval / Function injection!)
+function evalMathExprSafe(rawExpr) {
+  let s = String(rawExpr || "").trim()
+    .replace(/[×xX·]/g, "*")
+    .replace(/[÷]/g, "/")
+    .replace(/[（【]/g, "(")
+    .replace(/[）】]/g, ")")
+    .replace(/＝/g, "=")
+    .replace(/％/g, "%")
+    .replace(/\s+/g, "");
+  if (s.endsWith("=")) s = s.slice(0, -1);
+  // Extract trailing arithmetic expression if line has Chinese/prefix label like "利润: 600*12+400*13.5"
+  const mTrail = s.match(/([0-9.(][0-9.+\-*/^()%]*)$/);
+  if (!mTrail) return null;
+  s = mTrail[1];
+  if (!/[+\-*/^%]/.test(s) || !/\d/.test(s)) return null;
+  // Tokenize numbers, operators, parens
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\d|\./.test(ch)) {
+      let num = "";
+      while (i < s.length && /[\d.]/.test(s[i])) num += s[i++];
+      if ((num.match(/\./g) || []).length > 1 || num === ".") return null;
+      tokens.push({ t: "n", v: parseFloat(num) });
+      if (i < s.length && s[i] === "%") { tokens[tokens.length - 1].v /= 100; i++; }
+    } else if ("+-*/^()".includes(ch)) {
+      tokens.push({ t: "op", v: ch });
+      i++;
+    } else {
+      return null;
+    }
+  }
+  let pos = 0;
+  function peek() { return tokens[pos]; }
+  function parseExpr() {
+    let val = parseTerm();
+    while (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+      const op = tokens[pos++].v;
+      const rhs = parseTerm();
+      val = op === "+" ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+  function parseTerm() {
+    let val = parsePow();
+    while (peek() && peek().t === "op" && (peek().v === "*" || peek().v === "/")) {
+      const op = tokens[pos++].v;
+      const rhs = parsePow();
+      if (op === "/" && rhs === 0) return NaN;
+      val = op === "*" ? val * rhs : val / rhs;
+    }
+    return val;
+  }
+  function parsePow() {
+    let val = parseUnary();
+    if (peek() && peek().t === "op" && peek().v === "^") {
+      pos++;
+      const exp = parsePow();
+      val = Math.pow(val, exp);
+    }
+    return val;
+  }
+  function parseUnary() {
+    if (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+      const op = tokens[pos++].v;
+      const v = parseUnary();
+      return op === "-" ? -v : v;
+    }
+    if (peek() && peek().t === "op" && peek().v === "(") {
+      pos++;
+      const v = parseExpr();
+      if (!peek() || peek().v !== ")") return NaN;
+      pos++;
+      return v;
+    }
+    if (peek() && peek().t === "n") return tokens[pos++].v;
+    return NaN;
+  }
+  const res = parseExpr();
+  if (pos !== tokens.length || !Number.isFinite(res)) return null;
+  const rounded = Math.abs(res - Math.round(res)) < 1e-9 ? String(Math.round(res)) : String(Number(res.toFixed(6)));
+  return { expr: s, result: rounded };
+}
 
 // ================= MULTI-BANK REGISTRY & INDEXEDDB STORE =================
 function normalizeBankQuestions(bankId, rawQs) {
@@ -1307,8 +1596,12 @@ function normalizeBankQuestions(bankId, rawQs) {
       stem: String(q.stem || ""),
       prompt: String(q.prompt || ""),
       options: opts,
-      answer: String(q.answer || "A").trim().toUpperCase().slice(0, 1)
+      answer: (() => {
+        const a = String(q.answer ?? "").trim().toUpperCase().slice(0, 1);
+        return /^[A-D]$/.test(a) ? a : "";
+      })()
     };
+    if (q.searchText) out.searchText = String(q.searchText);
     if (q.passage) { out.passage = String(q.passage); out.passageId = passageId || `${bankId}__p_${ch}_${num}`; }
     if (Array.isArray(q.passageImages) && q.passageImages.length) out.passageImages = q.passageImages;
     if (Array.isArray(q.stemImages) && q.stemImages.length) out.stemImages = q.stemImages;
@@ -1435,6 +1728,23 @@ registerBankEntry({
   questions: []
 });
 
+// Built-in Bank 6: 数量关系真题套刷（64套974题：山东/安徽/国考/江苏/深圳/浙江 2015–2025）
+registerBankEntry({
+  id: "shuliang",
+  name: "数量关系真题套刷",
+  shortName: "数量关系",
+  subtitle: "小P公考 2015–2025 山东/安徽/国考/江苏/深圳/浙江 · 64套共974题（高清原图切题 · 配套草稿画板与快捷录答案）",
+  icon: "📐",
+  chapterPrefix: "套",
+  defaultScratchpad: true,
+  count: 974,
+  builtin: true,
+  loaded: false,
+  scriptSrc: "banks/shuliang.js",
+  jsonSrc: "banks/shuliang.json",
+  questions: []
+});
+
 window.__REGISTER_BANK__ = function(bankObj) {
   if (!bankObj || !bankObj.id) return;
   const entry = registerBankEntry({
@@ -1445,6 +1755,7 @@ window.__REGISTER_BANK__ = function(bankObj) {
     icon: bankObj.icon || "📚",
     chapterPrefix: bankObj.chapterPrefix || "套",
     chapterNames: bankObj.chapterNames || null,
+    defaultScratchpad: Boolean(bankObj.defaultScratchpad),
     builtin: true
   }, bankObj.questions || []);
   const res = pendingBankResolvers.get(bankObj.id);
@@ -1818,49 +2129,54 @@ function renderDashboard() {
   $("heroDesc").textContent = (bank.subtitle || "整卷一趟水连刷 · 内置官方答案") + " · 粉笔计时器 & 全屏自由涂改 · 跨设备云同步";
 
   let answeredCnt = 0, totalTime = 0, starCnt = 0, drawCnt = 0;
-  let finishedAnsweredCnt = 0, finishedCorrectCnt = 0, wrongCnt = 0;
+  let finishedGradedCnt = 0, finishedCorrectCnt = 0, wrongCnt = 0;
 
   const chapters = [...new Set(bankQs.map(q => q.chapter))].sort((a, b) => a - b);
   const chMetaList = chapters.map(ch => {
     const qs = bankQs.filter(q => q.chapter === ch);
     const chKey = chapterDeckKey(bank.id, ch);
-    let done = 0, ok = 0, chSec = 0, draws = 0;
+    let done = 0, gradedDone = 0, ok = 0, chSec = 0, draws = 0;
     let hasPassage = false, hasImgs = false;
     for (const q of qs) {
       const a = state.answers[q.id];
+      const key = getQuestionAnswer(q);
       if (a) {
         done++;
         answeredCnt++;
-        if (a === q.answer) ok++;
+        if (key) {
+          gradedDone++;
+          if (a === key) ok++;
+        }
       }
       chSec += (state.qTimes[q.id] || 0);
       totalTime += (state.qTimes[q.id] || 0);
       if (state.starred[q.id]) starCnt++;
-      if ((state.drawings[String(q.id)] || []).length > 0 || (q.passageId && (state.drawings[q.passageId] || []).length > 0)) {
+      if ((state.drawings[String(q.id)] || []).length > 0 || (q.passageId && (state.drawings[q.passageId] || []).length > 0) || (state.scratchDrafts && (state.scratchDrafts[q.id] || "").trim())) {
         drawCnt++;
       }
-      if ((state.drawings[String(q.id)] || []).length > 0) draws++;
+      if ((state.drawings[String(q.id)] || []).length > 0 || (state.scratchDrafts && (state.scratchDrafts[q.id] || "").trim())) draws++;
       if (q.passage) hasPassage = true;
       if (q.stemImages && q.stemImages.length) hasImgs = true;
     }
     const isSubmitted = Boolean(state.chapterSubmitted[chKey]);
     // Only reveal accuracy on Dashboard once the set is submitted OR fully completed in non-exam mode
     const isSetFinished = isSubmitted || (qs.length > 0 && done === qs.length && state.mode !== "exam");
-    if (isSetFinished && done > 0) {
-      finishedAnsweredCnt += done;
+    if (isSetFinished && gradedDone > 0) {
+      finishedGradedCnt += gradedDone;
       finishedCorrectCnt += ok;
     }
     // Count wrong questions from finished/submitted sets (or practice mode revealed questions)
     for (const q of qs) {
       const a = state.answers[q.id];
-      if (a && a !== q.answer && (isSubmitted || state.mode !== "exam")) {
+      const key = getQuestionAnswer(q);
+      if (a && key && a !== key && (isSubmitted || state.mode !== "exam")) {
         wrongCnt++;
       }
     }
-    return { ch, qs, chKey, done, ok, chSec, draws, hasPassage, hasImgs, isSubmitted, isSetFinished };
+    return { ch, qs, chKey, done, gradedDone, ok, chSec, draws, hasPassage, hasImgs, isSubmitted, isSetFinished };
   });
 
-  const accPct = finishedAnsweredCnt ? Math.round((finishedCorrectCnt / finishedAnsweredCnt) * 100) + "%" : "--";
+  const accPct = finishedGradedCnt ? Math.round((finishedCorrectCnt / finishedGradedCnt) * 100) + "%" : "--";
   $("heroStats").innerHTML = `
     <div class="stat-pill"><div class="val">${answeredCnt}<span style="font-size:13px;opacity:.75;"> / ${bankQs.length}</span></div><div class="lbl">累计已刷</div></div>
     <div class="stat-pill"><div class="val">${accPct}</div><div class="lbl">已完卷正确率</div></div>
@@ -1874,11 +2190,11 @@ function renderDashboard() {
   const grid = $("chapterGrid");
   grid.innerHTML = "";
   for (const item of chMetaList) {
-    const { ch, qs, done, ok, chSec, draws, hasPassage, hasImgs, isSetFinished } = item;
+    const { ch, qs, done, gradedDone, ok, chSec, draws, hasPassage, hasImgs, isSetFinished } = item;
     const pct = qs.length ? Math.round((done / qs.length) * 100) : 0;
-    const acc = (isSetFinished && done > 0) ? Math.round((ok / done) * 100) : null;
-    const accCls = done === 0 ? "" : (!isSetFinished ? "prog" : (acc >= 80 ? "good" : acc >= 60 ? "mid" : "low"));
-    const accTxt = done === 0 ? "未开始" : (!isSetFinished ? "刷题中" : `正确率 ${acc}%`);
+    const acc = (isSetFinished && gradedDone > 0) ? Math.round((ok / gradedDone) * 100) : null;
+    const accCls = done === 0 ? "" : (!isSetFinished ? "prog" : (acc === null ? "prog" : (acc >= 80 ? "good" : acc >= 60 ? "mid" : "low")));
+    const accTxt = done === 0 ? "未开始" : (!isSetFinished ? "刷题中" : (acc === null ? "已完卷·待录答案" : `正确率 ${acc}%`));
     const histCnt = getChapterHistoryList(bank.id, ch).length;
     const roundBadge = histCnt > 0 ? `<span class="q-type-tag" style="font-size:11px;padding:1px 6px;color:var(--primary);background:var(--primary-soft);border-color:var(--primary-border);">第${histCnt + 1}刷</span>` : "";
     let tagHtml = "";
@@ -1886,7 +2202,7 @@ function renderDashboard() {
       tagHtml = `<span class="q-type-tag" style="font-size:11px;padding:1px 6px;">篇章阅读</span>`;
     } else if ((bank.id === "panduan600" || bank.id === "zhenti304") && hasPassage) {
       tagHtml = `<span class="q-type-tag" style="font-size:11px;padding:1px 6px;">含材料题</span>`;
-    } else if (hasImgs && bank.id !== "panduan600" && bank.id !== "zhenti304") {
+    } else if (hasImgs && bank.id !== "panduan600" && bank.id !== "zhenti304" && bank.id !== "shuliang") {
       tagHtml = `<span class="q-type-tag" style="font-size:11px;padding:1px 6px;">含图</span>`;
     }
     const btnLabel = done === 0 ? (histCnt > 0 ? `开始第${histCnt + 1}刷` : "开始刷题") : (!isSetFinished ? "继续刷题" : "复盘");
@@ -2072,6 +2388,11 @@ function renderFullFeed() {
   });
 
   visibleCardObserver = new IntersectionObserver(entries => {
+    // Don't steal activeIdx while the user is actively typing in a question's draft/note/canvas-text input!
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT") && ae.closest && ae.closest(".q-wrapper")) {
+      return;
+    }
     // Pick the intersecting card closest to the upper-middle of viewport
     let bestIdx = null;
     let bestDist = Infinity;
@@ -2174,8 +2495,22 @@ function renderFullFeed() {
   });
 }
 
+function buildDraftCalcRowHtml(qId, draftVal) {
+  if (!state.autoCalcEnabled) {
+    return `<span>支持直接键入方程/草稿 · <kbd class="kbd">Esc</kbd> 返回答题 · 需自动计算可点右上角「🧮 算式关」</span>`;
+  }
+  const lines = String(draftVal || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const lastLine = lines.length ? lines[lines.length - 1] : "";
+  const calc = evalMathExprSafe(lastLine);
+  if (calc) {
+    return `<span>算式结果（按 <kbd class="kbd">Tab</kbd> 或点右侧直接写入）：</span><button type="button" class="draft-calc-chip" data-insert-calc="${escapeHtml(qId)}" data-calc-val="${escapeHtml(calc.result)}">🧮 ${escapeHtml(calc.expr)} = ${escapeHtml(calc.result)} · 写入</button>`;
+  }
+  return `<span>🧮 算式自动算已开：输入如 <code>600*12+400*13.5=</code> 即可实时求值</span>`;
+}
+
 function buildQuestionCardHtml(q, idx) {
   const userAns = state.answers[q.id] || null;
+  const ansKey = getQuestionAnswer(q);
   const revealed = isRevealed(q);
   const inReview = isQuestionInReview(q);
   const elimMap = state.eliminated[q.id] || {};
@@ -2185,6 +2520,9 @@ function buildQuestionCardHtml(q, idx) {
   const hasDraw = qStrokes.length > 0;
   const hasReviewDraw = qStrokes.some(s => s && s.review);
   const noteVal = state.notes[q.id] || "";
+  const draftVal = (state.scratchDrafts && state.scratchDrafts[q.id]) || "";
+  const scratchOn = isScratchpadActiveForDeck();
+  const scratchH = (state.scratchHeights && state.scratchHeights[q.id]) || 200;
   const showAnsPanel = revealed || Boolean(noteVal);
   const bank = BANK_REGISTRY.get(q.bankId) || getActiveBank();
   const chLabel = getChapterLabel(bank, q.chapter);
@@ -2198,9 +2536,9 @@ function buildQuestionCardHtml(q, idx) {
     let cls = "option-item";
     // Preserve eliminated visual trace even in review so user can see what they eliminated during solving!
     if (elimMap[letter]) cls += " eliminated";
-    if (revealed) {
-      if (letter === q.answer) cls += " correct";
-      else if (userAns === letter && letter !== q.answer) cls += " wrong";
+    if (revealed && ansKey) {
+      if (letter === ansKey) cls += " correct";
+      else if (userAns === letter && letter !== ansKey) cls += " wrong";
     } else if (userAns === letter) {
       cls += " selected";
     }
@@ -2220,17 +2558,60 @@ function buildQuestionCardHtml(q, idx) {
     `;
   }).join("");
 
+  const isFullStemImg = !q.stem && !q.prompt && q.stemImages && q.stemImages.length === 1 && (q.bankId === "shuliang" || isCompactGrid4);
+  const stemImgCls = isFullStemImg ? "q-fig-img full-stem-img" : "q-fig-img";
   const stemImgsHtml = (q.stemImages && q.stemImages.length)
-    ? `<div class="q-fig-wrap">${q.stemImages.map((src, i) => `<img class="q-fig-img" src="${escapeHtml(src)}" data-orig-src="${escapeHtml(src)}" alt="题目图示${i + 1}" />`).join("")}</div>`
+    ? `<div class="q-fig-wrap">${q.stemImages.map((src, i) => `<img class="${stemImgCls}" src="${escapeHtml(src)}" data-orig-src="${escapeHtml(src)}" alt="题目图示${i + 1}" />`).join("")}</div>`
     : "";
 
   const userDisp = userAns
-    ? `<span class="${revealed ? (userAns === q.answer ? "ans-user-ok" : "ans-user-bad") : ""}">${userAns}${revealed ? (userAns === q.answer ? " ✓ 正确" : " ✕ 错误") : "（已选）"}</span>`
+    ? (revealed
+      ? (ansKey
+        ? `<span class="${userAns === ansKey ? "ans-user-ok" : "ans-user-bad"}">${userAns}${userAns === ansKey ? " ✓ 正确" : " ✕ 错误"}</span>`
+        : `<span style="color:var(--primary);font-weight:700;">${userAns}（待录答案）</span>`)
+      : `<span>${userAns}（已选）</span>`)
     : `<span>未作答</span>`;
+
+  const ansKeyHtml = !revealed
+    ? `<span>官方答案：<span class="ans-key">（交卷后显示）</span></span>`
+    : (q.answer
+      ? `<span>官方答案：<span class="ans-key">${ansKey}</span></span>`
+      : `<span>参考答案：${ansKey ? `<span class="ans-key">${ansKey}</span>` : `<span style="color:var(--text-3);font-weight:600;">未录入</span>`}</span>
+         <span class="quick-ans-bar" title="点击录入/修改本题标准答案">${["A","B","C","D"].map(L => `<button type="button" class="quick-ans-pill ${ansKey === L ? "active" : ""}" data-set-ans-q="${escapeHtml(q.id)}" data-idx="${idx}" data-letter="${L}">${L}</button>`).join("")}</span>`);
 
   const clearBtnHtml = inReview
     ? `<button class="flag-btn review-clear clear-slot-btn ${hasReviewDraw ? "" : "is-empty"}" id="btn-clear-rev-${escapeHtml(q.id)}" data-clear-review-draw="${escapeHtml(q.id)}" title="清空本题复盘批注（保留做题原批注，画笔模式下可右键点击）">🧹 清复盘批注</button>`
     : `<button class="flag-btn clear-slot-btn ${hasDraw ? "" : "is-empty"}" id="btn-clear-q-${escapeHtml(q.id)}" data-clear-draw="${escapeHtml(q.id)}" title="清空本题涂改（画笔模式下可右键点击）">🗑 清涂改</button>`;
+
+  const scratchPadHtml = scratchOn ? `
+    <div class="scratch-pad-wrap" id="scratch-wrap-${escapeHtml(q.id)}">
+      <div class="scratch-pad-bar">
+        <span class="scratch-pad-bar-left">📐 点阵草稿画板 <span style="font-weight:400;color:var(--text-3);">（共享画布 · 画笔 P / 直线 L / 任意点打字 X）</span></span>
+        <span class="scratch-pad-bar-right">
+          <button type="button" class="scratch-mini-btn" data-scratch-grow="${escapeHtml(q.id)}" data-idx="${idx}" title="向下增加 160px 空白草稿高度（已有笔迹原位不动）">＋ 加高</button>
+          ${scratchH > 200 ? `<button type="button" class="scratch-mini-btn" data-scratch-reset="${escapeHtml(q.id)}" data-idx="${idx}" title="恢复默认草稿高度">↺ 恢复</button>` : ""}
+        </span>
+      </div>
+      <div class="scratch-pad-surface ${hasDraw ? "has-strokes" : ""}" id="scratch-surf-${escapeHtml(q.id)}" style="height:${scratchH}px;">
+        <span class="scratch-watermark">在此画线段图 / 辅助线 / 十字交叉，或按 X 键点击任意位置直接打字标注</span>
+      </div>
+    </div>
+  ` : "";
+
+  const syms = ["×", "÷", "²", "³", "√", "π", "≥", "≤", "≠", "≈", "⇒", "∴"];
+  const draftBoxHtml = scratchOn ? `
+    <div class="q-draft-box" id="draft-box-${escapeHtml(q.id)}">
+      <div class="draft-bar">
+        <span class="draft-bar-title">⌨️ 键盘列式草稿 <span class="kbd">W</span></span>
+        <div class="draft-sym-group">
+          ${syms.map(sym => `<button type="button" class="sym-btn" data-sym-q="${escapeHtml(q.id)}" data-sym="${sym}" title="插入符号 ${sym}">${sym}</button>`).join("")}
+          <button type="button" class="scratch-mini-btn ${state.autoCalcEnabled ? "active" : ""}" data-toggle-autocalc="1" title="开启后输入算式按 = 或 Tab 自动算结果（默认关闭贴近考场）">🧮 算式${state.autoCalcEnabled ? "开" : "关"}</button>
+        </div>
+      </div>
+      <textarea class="draft-textarea" id="draft-ta-${escapeHtml(q.id)}" data-draft-q="${escapeHtml(q.id)}" rows="2" placeholder="按 W 快速聚焦直接键盘列方程/推算，按 Esc 返回 A/B/C/D 选答案...">${escapeHtml(draftVal)}</textarea>
+      <div class="draft-calc-row" id="draft-calc-row-${escapeHtml(q.id)}">${buildDraftCalcRowHtml(q.id, draftVal)}</div>
+    </div>
+  ` : "";
 
   return `
     <div class="question-stage" data-draw-key="${escapeHtml(q.id)}">
@@ -2242,7 +2623,7 @@ function buildQuestionCardHtml(q, idx) {
           <div class="q-badges">
             <span class="q-num-badge">第 ${idx + 1} 题 / ${currentDeck.length}</span>
             <span class="q-type-tag">${escapeHtml(q.type || "综合题")}</span>
-            <span class="q-source-tag">${escapeHtml(chLabel)}·第${q.num}题${q.source ? " · " + escapeHtml(q.source) : ""}</span>
+            <span class="q-source-tag">${escapeHtml(chLabel)}·第${q.num}题${q.source && !chLabel.includes(q.source) ? " · " + escapeHtml(q.source) : ""}</span>
           </div>
           <div class="q-meta-right">
             <span class="q-timer-tag" id="qtimer-${escapeHtml(q.id)}">⏱ ${fmtTime(state.qTimes[q.id] || 0)}</span>
@@ -2256,16 +2637,19 @@ function buildQuestionCardHtml(q, idx) {
         ${q.prompt ? `<div class="q-prompt">${escapeHtml(q.prompt)}</div>` : ""}
         ${stemImgsHtml}
         <div class="${optListCls}">${optsHtml}</div>
+        ${scratchPadHtml}
       </div>
     </div>
+    ${draftBoxHtml}
     <div class="answer-panel ${showAnsPanel ? "" : "hidden"}" id="ans-panel-${escapeHtml(q.id)}">
       <div class="answer-summary-row">
         <div class="ans-pills">
-          <span>官方答案：<span class="ans-key">${revealed ? q.answer : "（交卷后显示）"}</span></span>
+          ${ansKeyHtml}
           <span>你的选择：${userDisp}</span>
           <span style="color:var(--text-3);font-size:13px;">耗时：<b id="anstime-${escapeHtml(q.id)}">${fmtTime(state.qTimes[q.id] || 0)}</b></span>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${(revealed && !q.answer) ? `<button class="btn btn-sm" data-batch-ans="1">🔑 批量录本套答案</button>` : ""}
           ${(userAns && !isReviewingMode()) ? `<button class="btn btn-sm" data-reset-q="${escapeHtml(q.id)}" data-idx="${idx}">↺ 重做本题</button>` : ""}
         </div>
       </div>
@@ -2418,7 +2802,155 @@ function toggleEliminate(qId, idx, letter) {
   refreshSingleQuestionCard(idx);
 }
 
-// ================= PER-CARD FREEHAND ANNOTATION ENGINE =================
+// ================= PER-CARD FREEHAND & TEXT ANNOTATION ENGINE =================
+let activeTextEditor = null; // { el, drawKey, existingIdx, rx, ry, color, size, review, commit, cancel }
+let draggingTextState = null; // { drawKey, idx, offsetRx, offsetRy, moved }
+let lastTextTapInfo = { drawKey: null, idx: -1, time: 0 };
+
+function measureTextStrokeBox(ctx, st, W, H) {
+  const fontSize = st.size || 16;
+  const lineH = Math.round(fontSize * 1.38);
+  const lines = String(st.text || "").split("\n");
+  ctx.save();
+  ctx.font = `600 ${fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif`;
+  let maxW = 18;
+  for (const ln of lines) {
+    const m = ctx.measureText(ln || " ");
+    if (m.width > maxW) maxW = m.width;
+  }
+  ctx.restore();
+  const padX = 7, padY = 4;
+  const x = st.pts[0][0] * W;
+  const y = st.pts[0][1] * H;
+  return { x, y, w: maxW + padX * 2, h: lines.length * lineH + padY * 2, lines, lineH, fontSize, padX, padY };
+}
+
+function findTextStrokeAt(drawKey, rx, ry, W, H) {
+  const ctrl = canvasControllers.get(drawKey);
+  if (!ctrl) return -1;
+  const strokes = state.drawings[drawKey] || [];
+  const px = rx * W, py = ry * H;
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    const st = strokes[i];
+    if (!st || st.tool !== "text" || !st.pts || !st.pts.length) continue;
+    const box = measureTextStrokeBox(ctrl.penCtx, st, W, H);
+    if (px >= box.x - 4 && px <= box.x + box.w + 4 && py >= box.y - 4 && py <= box.y + box.h + 4) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function commitActiveCanvasTextEditor() {
+  if (activeTextEditor && typeof activeTextEditor.commit === "function") {
+    activeTextEditor.commit();
+  }
+}
+
+function openCanvasTextEditor(drawKey, stageEl, rx, ry, existingIdx = -1) {
+  commitActiveCanvasTextEditor();
+  const rect = stageEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const strokes = state.drawings[drawKey] || [];
+  const existing = existingIdx >= 0 ? strokes[existingIdx] : null;
+  const isRevCard = existing ? Boolean(existing.review) : isDrawKeyInReview(drawKey);
+  const color = existing ? existing.color : (isRevCard ? reviewPenColor : penColor);
+  const size = existing ? (existing.size || 16) : Math.max(14, Math.min(22, Math.round(penWidth * 1.8 + 12)));
+
+  const ta = document.createElement("textarea");
+  ta.className = "canvas-text-editor";
+  ta.rows = 1;
+  ta.placeholder = "输入数字/算式 (Enter落字, Shift+Enter换行)";
+  ta.value = existing ? existing.text : "";
+  ta.style.color = color;
+  ta.style.fontSize = size + "px";
+  const px = Math.max(6, Math.min(rect.width - 96, Math.round(rx * rect.width)));
+  const py = Math.max(6, Math.min(rect.height - 34, Math.round(ry * rect.height)));
+  ta.style.left = px + "px";
+  ta.style.top = py + "px";
+
+  const autoResizeTa = () => {
+    ta.style.height = "auto";
+    ta.style.width = "auto";
+    const lines = (ta.value || ta.placeholder).split("\n");
+    const longest = Math.max(...lines.map(l => l.length), 6);
+    ta.style.width = Math.min(rect.width - px - 10, Math.max(120, longest * size * 0.72 + 28)) + "px";
+    ta.style.height = Math.max(28, ta.scrollHeight) + "px";
+  };
+
+  let closed = false;
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    activeTextEditor = null;
+    ta.remove();
+    redrawSingleCanvas(drawKey);
+  };
+  const commit = () => {
+    if (closed) return;
+    const val = ta.value.replace(/\r/g, "").trim();
+    cleanup();
+    if (!state.drawings[drawKey]) state.drawings[drawKey] = [];
+    if (existingIdx >= 0 && state.drawings[drawKey][existingIdx]) {
+      if (val) {
+        state.drawings[drawKey][existingIdx].text = val;
+      } else {
+        state.drawings[drawKey].splice(existingIdx, 1);
+      }
+      saveState();
+      redrawSingleCanvas(drawKey);
+      updateClearBtnVisibility(drawKey);
+      renderAnswerSheet();
+    } else if (val) {
+      const item = {
+        tool: "text",
+        text: val,
+        color,
+        size,
+        pts: [[+(px / rect.width).toFixed(4), +(py / rect.height).toFixed(4)]]
+      };
+      if (isRevCard) item.review = true;
+      state.drawings[drawKey].push(item);
+      redoStacks.set(drawKey, []);
+      lastEditedDrawKey = drawKey;
+      saveState();
+      redrawSingleCanvas(drawKey);
+      updateClearBtnVisibility(drawKey);
+      renderAnswerSheet();
+    }
+  };
+  const cancel = () => {
+    if (closed) return;
+    cleanup();
+  };
+
+  activeTextEditor = { el: ta, drawKey, existingIdx, rx, ry, color, size, review: isRevCard, commit, cancel };
+  stageEl.appendChild(ta);
+  autoResizeTa();
+  redrawSingleCanvas(drawKey);
+  requestAnimationFrame(() => {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  });
+
+  ta.addEventListener("input", autoResizeTa);
+  ta.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  ta.addEventListener("keydown", (ev) => {
+    ev.stopPropagation();
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      commit();
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      cancel();
+    }
+  });
+  ta.addEventListener("blur", () => {
+    setTimeout(() => { if (!closed) commit(); }, 30);
+  });
+}
+
 function bindCanvasStage(stageEl, drawKey, qId) {
   const hlCanvas = stageEl.querySelector(".draw-canvas-hl");
   const penCanvas = stageEl.querySelector(".draw-canvas-pen");
@@ -2433,7 +2965,7 @@ function bindCanvasStage(stageEl, drawKey, qId) {
   canvasControllers.set(drawKey, ctrl);
   cardResizeObserver?.observe(stageEl);
 
-  // Block browser right-click menu & Windows middle-click autoscroll while in drawing mode
+  // Block browser right-click menu & Windows middle-click autoscroll while in drawing/text mode
   penCanvas.addEventListener("contextmenu", (e) => {
     if (activeTool !== "cursor") { e.preventDefault(); e.stopPropagation(); }
   });
@@ -2449,10 +2981,34 @@ function bindCanvasStage(stageEl, drawKey, qId) {
   penCanvas.addEventListener("pointerdown", (e) => {
     if (activeTool === "cursor") return;
 
-    // Right-click (button 2) or Middle-click (button 1): pick option directly WITHOUT leaving drawing mode!
+    // Right-click (button 2) or Middle-click (button 1)
     if (e.button === 1 || e.button === 2) {
       e.preventDefault();
       e.stopPropagation();
+      // In text mode, right-clicking an existing text label deletes that single label!
+      if (activeTool === "text" && e.button === 2) {
+        commitActiveCanvasTextEditor();
+        const [rx, ry, W, H] = getRelPoint(stageEl, e);
+        const hitIdx = findTextStrokeAt(drawKey, rx, ry, W, H);
+        if (hitIdx >= 0) {
+          const arr = state.drawings[drawKey] || [];
+          const st = arr[hitIdx];
+          if (isDrawKeyInReview(drawKey) && !st.review) {
+            showToast("🔒 做题时的原文字标注已锁定，仅可删除复盘标注");
+            return;
+          }
+          const [del] = arr.splice(hitIdx, 1);
+          if (!redoStacks.has(drawKey)) redoStacks.set(drawKey, []);
+          redoStacks.get(drawKey).push(del);
+          lastEditedDrawKey = drawKey;
+          saveState();
+          redrawSingleCanvas(drawKey);
+          updateClearBtnVisibility(drawKey);
+          renderAnswerSheet();
+          showToast("已删除该文字标注（Ctrl+Z 可撤销）");
+          return;
+        }
+      }
       const stack = document.elementsFromPoint(e.clientX, e.clientY);
       const elimBtn = stack.find(el => el.matches && el.matches("[data-elim-q]"));
       if (elimBtn) {
@@ -2464,25 +3020,66 @@ function bindCanvasStage(stageEl, drawKey, qId) {
         selectOptionForQuestion(optEl.dataset.optQ, Number(optEl.dataset.optIdx), optEl.dataset.letter);
         return;
       }
-      // Also allow right/middle click on star/mark/note/clear-draw/clear-review/collapse/pin buttons underneath
-      const actionSel = "[data-star-q], [data-mark-q], [data-note-toggle], [data-toggle-passage], [data-pin-passage], [data-clear-draw], [data-clear-review-draw]";
+      // Also allow right/middle click on star/mark/note/clear-draw/clear-review/collapse/pin/scratch-grow buttons underneath
+      const actionSel = "[data-star-q], [data-mark-q], [data-note-toggle], [data-toggle-passage], [data-pin-passage], [data-clear-draw], [data-clear-review-draw], [data-scratch-grow], [data-scratch-reset]";
       const actionBtn = stack.map(el => (el && el.closest) ? el.closest(actionSel) : null).find(Boolean);
       if (actionBtn && !actionBtn.classList.contains("is-empty")) actionBtn.click();
       return;
     }
 
-    // Only left click / stylus / touch starts drawing
+    // Only left click / stylus / touch starts drawing or text placement
     if (e.button !== 0) return;
     e.preventDefault();
+    if (qId !== null) {
+      const idx = currentDeck.findIndex(item => item.id === qId);
+      if (idx >= 0) setActiveIdx(idx, false);
+    }
+
+    // TEXT ANNOTATION TOOL (X): click empty -> inline input; drag existing -> move; double-click -> edit!
+    if (activeTool === "text") {
+      commitActiveCanvasTextEditor();
+      strokesHidden = false;
+      const [rx, ry, W, H] = getRelPoint(stageEl, e);
+      const hitIdx = findTextStrokeAt(drawKey, rx, ry, W, H);
+      if (hitIdx >= 0) {
+        const arr = state.drawings[drawKey] || [];
+        const st = arr[hitIdx];
+        const locked = isDrawKeyInReview(drawKey) && !st.review;
+        const now = Date.now();
+        if (lastTextTapInfo.drawKey === drawKey && lastTextTapInfo.idx === hitIdx && (now - lastTextTapInfo.time) < 350) {
+          lastTextTapInfo = { drawKey: null, idx: -1, time: 0 };
+          if (locked) {
+            showToast("🔒 做题时的原文字标注已锁定，不可修改");
+            return;
+          }
+          openCanvasTextEditor(drawKey, stageEl, st.pts[0][0], st.pts[0][1], hitIdx);
+          return;
+        }
+        lastTextTapInfo = { drawKey, idx: hitIdx, time: now };
+        if (locked) {
+          showToast("🔒 做题时的原文字标注已锁定，不可拖动");
+          return;
+        }
+        penCanvas.setPointerCapture(e.pointerId);
+        activePointerDrawKey = drawKey;
+        draggingTextState = {
+          drawKey,
+          idx: hitIdx,
+          offsetRx: rx - st.pts[0][0],
+          offsetRy: ry - st.pts[0][1],
+          moved: false
+        };
+        return;
+      }
+      openCanvasTextEditor(drawKey, stageEl, rx, ry, -1);
+      return;
+    }
+
     penCanvas.setPointerCapture(e.pointerId);
     activePointerDrawKey = drawKey;
     lastEditedDrawKey = drawKey;
     strokesHidden = false;
     penCanvas._tapMeta = { x: e.clientX, y: e.clientY, t: Date.now(), ptype: e.pointerType, moved: false };
-    if (qId !== null) {
-      const idx = currentDeck.findIndex(item => item.id === qId);
-      if (idx >= 0) setActiveIdx(idx, false);
-    }
 
     const [rx, ry, W, H] = getRelPoint(stageEl, e);
     if (activeTool === "eraser") {
@@ -2509,6 +3106,19 @@ function bindCanvasStage(stageEl, drawKey, qId) {
   penCanvas.addEventListener("pointermove", (e) => {
     if (activePointerDrawKey !== drawKey || activeTool === "cursor") return;
     e.preventDefault();
+    if (draggingTextState && draggingTextState.drawKey === drawKey) {
+      const [rx, ry] = getRelPoint(stageEl, e);
+      const arr = state.drawings[drawKey] || [];
+      const st = arr[draggingTextState.idx];
+      if (st) {
+        const nx = Math.max(0.01, Math.min(0.92, rx - draggingTextState.offsetRx));
+        const ny = Math.max(0.01, Math.min(0.95, ry - draggingTextState.offsetRy));
+        if (Math.hypot(nx - st.pts[0][0], ny - st.pts[0][1]) > 0.004) draggingTextState.moved = true;
+        st.pts[0] = [+nx.toFixed(4), +ny.toFixed(4)];
+        redrawSingleCanvas(drawKey);
+      }
+      return;
+    }
     if (penCanvas._tapMeta && Math.hypot(e.clientX - penCanvas._tapMeta.x, e.clientY - penCanvas._tapMeta.y) > 8) {
       penCanvas._tapMeta.moved = true;
     }
@@ -2538,6 +3148,15 @@ function bindCanvasStage(stageEl, drawKey, qId) {
   const finishStroke = (e) => {
     if (activePointerDrawKey !== drawKey) return;
     activePointerDrawKey = null;
+    if (draggingTextState && draggingTextState.drawKey === drawKey) {
+      const wasMoved = draggingTextState.moved;
+      draggingTextState = null;
+      if (wasMoved) {
+        saveState();
+        redrawSingleCanvas(drawKey);
+      }
+      return;
+    }
     const meta = penCanvas._tapMeta;
     penCanvas._tapMeta = null;
 
@@ -2606,6 +3225,8 @@ function updateClearBtnVisibility(drawKey) {
     revBtn.classList.remove("hidden");
     revBtn.classList.toggle("is-empty", !strokes.some(s => s && s.review));
   }
+  const surf = $(`scratch-surf-${drawKey}`);
+  if (surf) surf.classList.toggle("has-strokes", strokes.length > 0);
   syncReviewClearToolbarState();
 }
 
@@ -2652,6 +3273,34 @@ function traceStrokePath(ctx, st, W, H) {
 
 function drawSingleStroke(ctx, st, W, H, dpr, cardInReview = false) {
   if (!st.pts || st.pts.length === 0) return;
+  if (st.tool === "text") {
+    const box = measureTextStrokeBox(ctx, st, W, H);
+    const isRev = Boolean(st.review);
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.globalAlpha = isRev ? 0.99 : (cardInReview ? 0.82 : 0.96);
+    // Translucent pill backdrop so text is super legible over diagrams and dot grids
+    const r = 5;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(box.x, box.y, box.w, box.h, r) : ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = isRev
+      ? (isDark ? "rgba(44, 24, 56, 0.90)" : "rgba(248, 240, 252, 0.92)")
+      : (isDark ? "rgba(24, 28, 36, 0.88)" : "rgba(255, 255, 255, 0.88)");
+    ctx.fill();
+    ctx.lineWidth = isRev ? 1.3 : 1;
+    ctx.strokeStyle = isRev ? "rgba(156, 54, 181, 0.50)" : (isDark ? "rgba(148, 163, 184, 0.30)" : "rgba(148, 163, 184, 0.35)");
+    ctx.stroke();
+
+    ctx.font = `600 ${box.fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif`;
+    ctx.fillStyle = st.color || "#E53935";
+    ctx.textBaseline = "top";
+    box.lines.forEach((ln, li) => {
+      ctx.fillText(ln, box.x + box.padX, box.y + box.padY + li * box.lineH);
+    });
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.scale(dpr, dpr);
   ctx.lineCap = st.tool === "highlighter" ? "butt" : "round";
@@ -2700,11 +3349,16 @@ function redrawSingleCanvas(drawKey) {
 
   const cardInRev = isDrawKeyInReview(drawKey);
   const strokes = state.drawings[drawKey] || [];
+  const skipIdx = (activeTextEditor && activeTextEditor.drawKey === drawKey) ? activeTextEditor.existingIdx : -1;
   // Draw locked solve strokes first, then review strokes on top so review annotations are never buried
-  for (const st of strokes) {
+  for (let i = 0; i < strokes.length; i++) {
+    if (i === skipIdx) continue;
+    const st = strokes[i];
     if (!st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
   }
-  for (const st of strokes) {
+  for (let i = 0; i < strokes.length; i++) {
+    if (i === skipIdx) continue;
+    const st = strokes[i];
     if (st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
   }
   if (activePointerDrawKey === drawKey && currentStroke) {
@@ -2741,20 +3395,28 @@ function eraseAtPoint(drawKey, rx, ry, W, H) {
   const px = rx * W, py = ry * H;
   let removed = false;
   let hitLocked = false;
+  const ctrl = canvasControllers.get(drawKey);
   for (let i = strokes.length - 1; i >= 0; i--) {
     const st = strokes[i];
-    const thresh = Math.max(14, st.width * 0.75);
-    const pts = st.pts;
     let hit = false;
-    if (pts.length === 1) {
-      if (Math.hypot(px - pts[0][0] * W, py - pts[0][1] * H) <= thresh) hit = true;
-    } else if (st.tool === "line") {
-      const a = pts[0], b = pts[pts.length - 1];
-      if (distToSegment(px, py, a[0] * W, a[1] * H, b[0] * W, b[1] * H) <= thresh) hit = true;
+    if (st.tool === "text") {
+      if (ctrl && st.pts && st.pts.length) {
+        const box = measureTextStrokeBox(ctrl.penCtx, st, W, H);
+        if (px >= box.x - 6 && px <= box.x + box.w + 6 && py >= box.y - 6 && py <= box.y + box.h + 6) hit = true;
+      }
     } else {
-      for (let j = 0; j < pts.length - 1; j++) {
-        if (distToSegment(px, py, pts[j][0] * W, pts[j][1] * H, pts[j + 1][0] * W, pts[j + 1][1] * H) <= thresh) {
-          hit = true; break;
+      const thresh = Math.max(14, st.width * 0.75);
+      const pts = st.pts;
+      if (pts.length === 1) {
+        if (Math.hypot(px - pts[0][0] * W, py - pts[0][1] * H) <= thresh) hit = true;
+      } else if (st.tool === "line") {
+        const a = pts[0], b = pts[pts.length - 1];
+        if (distToSegment(px, py, a[0] * W, a[1] * H, b[0] * W, b[1] * H) <= thresh) hit = true;
+      } else {
+        for (let j = 0; j < pts.length - 1; j++) {
+          if (distToSegment(px, py, pts[j][0] * W, pts[j][1] * H, pts[j + 1][0] * W, pts[j + 1][1] * H) <= thresh) {
+            hit = true; break;
+          }
         }
       }
     }
@@ -2865,9 +3527,9 @@ function applyToolbarVisibility() {
     const isRev = getActivePenPaletteMode();
     const curHl = isRev ? reviewHlColor : hlColor;
     const curPen = isRev ? reviewPenColor : penColor;
-    const toolColor = activeTool === "highlighter" ? curHl : (activeTool === "pen" || activeTool === "line") ? curPen : activeTool === "eraser" ? "#FA8C16" : "";
+    const toolColor = activeTool === "highlighter" ? curHl : (activeTool === "pen" || activeTool === "line" || activeTool === "text") ? curPen : activeTool === "eraser" ? "#FA8C16" : "";
     dot.style.background = toolColor || "var(--text-3)";
-    const labelMap = { cursor: "工具栏", highlighter: "荧光笔", pen: "画笔", line: "直线", eraser: "橡皮" };
+    const labelMap = { cursor: "工具栏", highlighter: "荧光笔", pen: "画笔", line: "直线", text: "文字", eraser: "橡皮" };
     btn.innerHTML = `<span class="tool-pill-dot" id="topToolDot" style="background:${toolColor || "var(--text-3)"}"></span> ${hidden ? (activeTool === "cursor" ? "展开工具栏" : labelMap[activeTool] + "·展开") : "隐藏工具栏"}`;
   }
   requestAnimationFrame(updateStickyPassageOffsets);
@@ -2883,12 +3545,15 @@ function toggleOrSetDrawTool(tool) {
 }
 
 function setDrawTool(tool, notify = false) {
+  commitActiveCanvasTextEditor();
   activeTool = tool;
   const isDrawing = tool === "highlighter" || tool === "pen" || tool === "line";
   const isErasing = tool === "eraser";
+  const isText = tool === "text";
   document.body.classList.toggle("tool-drawing", isDrawing);
   document.body.classList.toggle("tool-eraser", isErasing);
-  $("drawModeBanner").classList.toggle("show", isDrawing || isErasing);
+  document.body.classList.toggle("tool-text", isText);
+  $("drawModeBanner").classList.toggle("show", isDrawing || isErasing || isText);
   updateDrawCursor();
   applyToolbarVisibility();
 
@@ -2897,12 +3562,14 @@ function setDrawTool(tool, notify = false) {
     highlighter: "🔍 复盘荧光笔中：做题原批注已锁定，当前高亮为复盘层（可随时清空）；再按 H 退出",
     pen: "🔍 复盘画笔中：做题原批注已锁定，当前笔迹为紫色光晕复盘层（可随时清空）；再按 P 退出",
     line: "🔍 复盘直线中：做题原批注已锁定，当前直线为复盘层（可随时清空）；再按 L 退出",
+    text: "🔤 复盘文字标注中：点击画布任意处直接打字（紫色复盘层），可拖动/双击修改/右键单个删除；再按 X 退出",
     eraser: "🧹 复盘橡皮擦中：仅可擦除复盘批注，做题时的原批注已锁定保护；再按 E 退出"
   } : {
     highlighter: "🖍️ 荧光笔中：左键高亮，右键或中键点选项直接作答（无需退出！）；再按 H 退出",
     pen: "✏️ 画笔涂改中：左键圈画，右键或中键点选项直接作答（无需退出！）；再按 P 退出",
     line: "📏 直线中：左键画下划线，右键或中键点选项直接作答；再按 L 退出",
-    eraser: "🧹 橡皮擦中：左键擦除涂鸦，右键或中键点选项直接作答；再按 E 退出"
+    text: "🔤 任意点打字中：左键点画布/草稿区直接输入（Enter 落字），拖动移位，双击修改，右键删除；再按 X 退出",
+    eraser: "🧹 橡皮擦中：左键擦除涂鸦或文字，右键或中键点选项直接作答；再按 E 退出"
   };
   if (tips[tool]) $("drawModeTip").textContent = tips[tool];
   renderDrawToolbar();
@@ -2913,12 +3580,14 @@ function setDrawTool(tool, notify = false) {
       highlighter: isRev ? "复盘荧光笔已开启（原批注已锁定 · 最右侧边缘可上下滑动）" : "荧光笔已开启（轻点选项圆圈作答 · 最右侧边缘可直接上下滑动）",
       pen: isRev ? "复盘画笔已开启（原批注已锁定 · 最右侧边缘可上下滑动）" : "画笔已开启（轻点选项圆圈作答 · 最右侧边缘可直接上下滑动）",
       line: isRev ? "复盘直线已开启（最右侧边缘可上下滑动）" : "直线已开启（最右侧边缘可直接上下滑动）",
+      text: "文字标注已开启（点击画布或草稿区任意位置输入文字）",
       eraser: isRev ? "复盘橡皮已开启（仅擦除复盘批注 · 原批注已锁定）" : "橡皮擦已开启（最右侧边缘可直接上下滑动）"
     } : {
       cursor: "已切回：答题点击模式",
       highlighter: isRev ? "复盘荧光笔已开启（原批注已锁定，再按 H 关闭）" : "荧光笔已开启（右键/中键可直接选选项，再按 H 关闭）",
       pen: isRev ? "复盘画笔已开启（紫色复盘层，原批注已锁定，再按 P 关闭）" : "画笔已开启（右键/中键可直接选选项，再按 P 关闭）",
       line: isRev ? "复盘直线已开启（再按 L 关闭）" : "直线已开启（右键/中键可直接选选项，再按 L 关闭）",
+      text: isRev ? "复盘文字标注已开启（点击任意处打字，再按 X 关闭）" : "任意点文字标注已开启（点画布打字 · Enter 落字 · 拖动/双击改/右键删 · 再按 X 关闭）",
       eraser: isRev ? "复盘橡皮擦已开启（仅擦除复盘批注，原批注已锁定）" : "橡皮擦已开启（再按 E 关闭）"
     };
     showToast(names[tool]);
@@ -2928,14 +3597,22 @@ function setDrawTool(tool, notify = false) {
 function renderDrawToolbar() {
   document.querySelectorAll("#drawToolbar [data-tool], #mobileBottomBar [data-tool]").forEach(btn => {
     const t = btn.dataset.tool;
-    btn.classList.remove("active", "active-hl", "active-pen", "active-eraser");
+    btn.classList.remove("active", "active-hl", "active-pen", "active-text", "active-eraser");
     if (t === activeTool) {
       if (t === "highlighter") btn.classList.add("active-hl");
       else if (t === "pen" || t === "line") btn.classList.add("active-pen");
+      else if (t === "text") btn.classList.add("active-text");
       else if (t === "eraser") btn.classList.add("active-eraser");
       else btn.classList.add("active");
     }
   });
+
+  const scratchBtn = $("btnToggleScratchpad");
+  if (scratchBtn) {
+    const scOn = isScratchpadActiveForDeck();
+    scratchBtn.classList.toggle("active", scOn);
+    scratchBtn.textContent = scOn ? "📐 草稿区·开" : "📐 草稿区";
+  }
 
   const isRev = getActivePenPaletteMode();
   $("reviewModePill")?.classList.toggle("hidden", !isRev);
@@ -2961,7 +3638,7 @@ function renderDrawToolbar() {
   $("sizeButtons").innerHTML = szHtml;
   if ($("mobSizeButtons")) $("mobSizeButtons").innerHTML = szHtml;
 
-  const showMobSub = activeTool === "highlighter" || activeTool === "pen" || activeTool === "line";
+  const showMobSub = activeTool === "highlighter" || activeTool === "pen" || activeTool === "line" || activeTool === "text";
   $("mobileSubPalette")?.classList.toggle("show", showMobSub);
 
   const eyeTxt = strokesHidden ? "👁 已隐藏" : "👁 显隐";
@@ -2988,8 +3665,9 @@ function renderAnswerSheet() {
     btn.dataset.idx = idx;
     if (idx === activeIdx) btn.classList.add("current");
     const rev = isRevealed(q);
+    const ansKey = getQuestionAnswer(q);
     if (a) {
-      if (rev) btn.classList.add(a === q.answer ? "correct" : "wrong");
+      if (rev && ansKey) btn.classList.add(a === ansKey ? "correct" : "wrong");
       else btn.classList.add("answered");
     }
     btn.textContent = idx + 1;
@@ -2998,7 +3676,7 @@ function renderAnswerSheet() {
       d.className = "dot-flag";
       btn.appendChild(d);
     }
-    if ((state.drawings[String(q.id)] || []).length > 0) {
+    if ((state.drawings[String(q.id)] || []).length > 0 || (state.scratchDrafts && (state.scratchDrafts[q.id] || "").trim())) {
       const d = document.createElement("span");
       d.className = "dot-draw";
       btn.appendChild(d);
@@ -3137,44 +3815,55 @@ function submitDeck() {
 }
 
 function showReportModal(deck, title) {
-  let done = 0, ok = 0, totalSec = 0;
+  let done = 0, gradedDone = 0, gradedTotal = 0, ok = 0, totalSec = 0;
   const byType = {};
   const timedList = [];
 
   for (const q of deck) {
     const a = state.answers[q.id];
+    const key = getQuestionAnswer(q);
     const sec = state.qTimes[q.id] || 0;
     totalSec += sec;
-    if (!byType[q.type]) byType[q.type] = { total: 0, done: 0, ok: 0, sec: 0 };
+    if (key) gradedTotal++;
+    if (!byType[q.type]) byType[q.type] = { total: 0, done: 0, gradedDone: 0, ok: 0, sec: 0 };
     byType[q.type].total++;
     byType[q.type].sec += sec;
     if (a) {
       done++;
       byType[q.type].done++;
-      if (a === q.answer) { ok++; byType[q.type].ok++; }
+      if (key) {
+        gradedDone++;
+        byType[q.type].gradedDone++;
+        if (a === key) { ok++; byType[q.type].ok++; }
+      }
     }
-    if (sec > 0) timedList.push({ q, sec, ok: a === q.answer, a });
+    if (sec > 0) timedList.push({ q, sec, ok: key ? (a === key) : null, a });
   }
 
-  const acc = deck.length ? Math.round((ok / deck.length) * 100) : 0;
-  const accAnswered = done ? Math.round((ok / done) * 100) : 0;
+  const hasUngraded = gradedTotal < deck.length;
+  const acc = gradedTotal ? Math.round((ok / gradedTotal) * 100) : 0;
+  const accAnswered = gradedDone ? Math.round((ok / gradedDone) * 100) : null;
   const avgSec = done ? Math.round(totalSec / done) : 0;
   const C = 2 * Math.PI * 46;
-  const offset = C * (1 - acc / 100);
+  const offset = C * (1 - (gradedTotal ? acc / 100 : 0));
 
   const typeRows = Object.entries(byType).map(([tp, d]) => {
-    const p = d.done ? Math.round((d.ok / d.done) * 100) + "%" : "--";
-    return `<tr><td><b>${tp}</b></td><td>${d.ok}/${d.total}</td><td>${p}</td><td>${fmtTime(d.sec)}</td></tr>`;
+    const p = d.gradedDone ? Math.round((d.ok / d.gradedDone) * 100) + "%" : (d.done ? "待录答案" : "--");
+    return `<tr><td><b>${tp}</b></td><td>${d.gradedDone ? `${d.ok}/${d.total}` : `${d.done}/${d.total}已做`}</td><td>${p}</td><td>${fmtTime(d.sec)}</td></tr>`;
   }).join("");
 
   timedList.sort((a, b) => b.sec - a.sec);
   const slowHtml = timedList.slice(0, 5).map(item => `
     <span class="q-type-tag" style="margin-right:6px;margin-bottom:6px;display:inline-block;">
-      第${item.q.num}题 · ${fmtTime(item.sec)} ${item.a ? (item.ok ? "✅" : "❌") : "⬜"}
+      第${item.q.num}题 · ${fmtTime(item.sec)} ${item.a ? (item.ok === null ? "📝" : (item.ok ? "✅" : "❌")) : "⬜"}
     </span>
   `).join("") || `<span style="color:var(--text-3);font-size:13px;">暂无计时记录</span>`;
 
   const body = `
+    ${hasUngraded ? `<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--primary-border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--primary);">
+      <span>🔑 本组还有 <b>${deck.length - gradedTotal}</b> 题未录入标准答案，粘贴一串字母（如 <code>ABCDABCDAB</code>）即可立刻自动判分！</span>
+      <button class="btn btn-primary btn-sm" id="btnBatchAnsInReport">🔑 批量录入本套答案</button>
+    </div>` : ""}
     <div class="report-hero">
       <div class="ring-wrap">
         <svg width="116" height="116">
@@ -3183,13 +3872,13 @@ function showReportModal(deck, title) {
             stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/>
         </svg>
         <div class="ring-center">
-          <span class="ring-pct">${acc}%</span>
-          <span class="ring-lbl">总得分率</span>
+          <span class="ring-pct">${gradedTotal ? acc + "%" : "--"}</span>
+          <span class="ring-lbl">${gradedTotal ? "总得分率" : "待录答案"}</span>
         </div>
       </div>
       <div class="report-kpis">
-        <div class="kpi-box"><div class="k">答对 / 总题数</div><div class="v" style="color:var(--green);">${ok} / ${deck.length}</div></div>
-        <div class="kpi-box"><div class="k">已做正确率</div><div class="v">${accAnswered}% <span style="font-size:12px;color:var(--text-3);">(${done}题)</span></div></div>
+        <div class="kpi-box"><div class="k">${gradedTotal ? "答对 / 已录答案" : "已完成 / 总题数"}</div><div class="v" style="color:var(--green);">${gradedTotal ? `${ok} / ${gradedTotal}` : `${done} / ${deck.length}`}</div></div>
+        <div class="kpi-box"><div class="k">已做正确率</div><div class="v">${accAnswered !== null ? `${accAnswered}%` : "待录"} <span style="font-size:12px;color:var(--text-3);">(${done}题)</span></div></div>
         <div class="kpi-box"><div class="k">本组总用时</div><div class="v">${fmtTime(totalSec)}</div></div>
         <div class="kpi-box"><div class="k">平均单题耗时</div><div class="v">${avgSec} 秒</div></div>
       </div>
@@ -3203,7 +3892,10 @@ function showReportModal(deck, title) {
     <div>${slowHtml}</div>
   `;
 
-  const wrongQs = deck.filter(q => state.answers[q.id] && state.answers[q.id] !== q.answer);
+  const wrongQs = deck.filter(q => {
+    const key = getQuestionAnswer(q);
+    return state.answers[q.id] && key && state.answers[q.id] !== key;
+  });
   const sameBankAndCh = deck.length > 0 && deck.every(q => q.chapter === deck[0].chapter && q.bankId === deck[0].bankId);
   const deckBankId = sameBankAndCh ? deck[0].bankId : (getActiveBank() || {}).id;
   const fullChCount = sameBankAndCh ? ((BANK_REGISTRY.get(deckBankId)?.questions || []).filter(q => q.chapter === deck[0].chapter).length) : 0;
@@ -3223,6 +3915,10 @@ function showReportModal(deck, title) {
     <button class="btn btn-primary" id="btnCloseReport">继续复盘</button>
   `;
   openModal(`📊 评估报告 · ${title}`, body + histHtml, foot);
+  $("btnBatchAnsInReport")?.addEventListener("click", () => {
+    closeModal();
+    openBatchAnswerModal(deck, title);
+  });
   $("btnCloseReport")?.addEventListener("click", closeModal);
   $("btnRedoInReport")?.addEventListener("click", () => {
     closeModal();
@@ -3231,6 +3927,78 @@ function showReportModal(deck, title) {
   $("btnDrillWrongInReport")?.addEventListener("click", () => {
     closeModal();
     startDeck(wrongQs, "wrong-sub-" + Date.now(), `${title} · 错题复盘`, 0);
+  });
+}
+
+function openBatchAnswerModal(deck = currentDeck, title = currentDeckTitle) {
+  if (!deck || !deck.length) { showToast("当前没有可录答案的题目"); return; }
+  const existing = deck.map(q => getQuestionAnswer(q) || "_").join("");
+  const initStr = existing.replace(/_/g, "").length ? existing : "";
+  const body = `
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
+      <p style="margin:0;color:var(--text-2);line-height:1.65;">
+        直接粘贴或输入本套 <b>${deck.length} 题</b> 的标准答案字母（如 <code>BACDABCDDA</code>，会自动忽略题号、空格、标点与换行；输入 <code>-</code> 或 <code>_</code> 可跳过某题）：
+      </p>
+      <textarea id="batchAnsInput" rows="3" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-family:Consolas,monospace;font-size:16px;letter-spacing:2px;text-transform:uppercase;" placeholder="例如：BACDABCDDA 或 1.B 2.A 3.C 4.D...">${escapeHtml(initStr)}</textarea>
+      <div id="batchAnsPreview" style="display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);min-height:46px;"></div>
+    </div>
+  `;
+  const foot = `
+    <button class="btn" id="btnClearBatchAns">清空本套自定义答案</button>
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-primary" id="btnSaveBatchAns">✓ 保存并立即判分</button>
+  `;
+  openModal(`🔑 批量录入标准答案 · ${title}`, body, foot);
+
+  const parseLetters = (raw) => {
+    const cleaned = String(raw || "").toUpperCase().replace(/[^A-D_\-]/g, "");
+    return cleaned.split("").slice(0, deck.length);
+  };
+  const renderPreview = () => {
+    const arr = parseLetters($("batchAnsInput").value);
+    $("batchAnsPreview").innerHTML = deck.map((q, i) => {
+      const ch = arr[i];
+      const valid = ch && /^[A-D]$/.test(ch);
+      const u = state.answers[q.id];
+      const st = valid ? (u ? (u === ch ? "background:var(--green-soft);border-color:var(--green-border);color:var(--green);" : "background:var(--red-soft);border-color:var(--red-border);color:var(--red);") : "background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary);") : "";
+      return `<span style="padding:3px 7px;border-radius:6px;border:1px solid var(--border);font-size:12px;font-weight:700;${st}">${i + 1}.${valid ? ch : "?"}</span>`;
+    }).join("");
+  };
+  renderPreview();
+  $("batchAnsInput").addEventListener("input", renderPreview);
+  $("batchAnsInput").focus();
+
+  $("btnClearBatchAns").addEventListener("click", () => {
+    if (!state.customAnswers) state.customAnswers = {};
+    deck.forEach(q => { delete state.customAnswers[q.id]; });
+    saveState();
+    closeModal();
+    if (isQuizView) { renderFullFeed(); renderAnswerSheet(); } else { renderDashboard(); }
+    showToast("已清空本套自定义标准答案");
+  });
+
+  $("btnSaveBatchAns").addEventListener("click", () => {
+    const arr = parseLetters($("batchAnsInput").value);
+    if (!state.customAnswers) state.customAnswers = {};
+    let saved = 0;
+    deck.forEach((q, i) => {
+      const ch = arr[i];
+      if (ch && /^[A-D]$/.test(ch)) {
+        state.customAnswers[q.id] = ch;
+        saved++;
+      } else if (ch === "_" || ch === "-") {
+        delete state.customAnswers[q.id];
+      }
+    });
+    saveState();
+    closeModal();
+    if (isQuizView) {
+      renderFullFeed();
+      renderAnswerSheet();
+    } else {
+      renderDashboard();
+    }
+    showToast(`✓ 已录入 ${saved} 题标准答案并完成自动判分！`);
   });
 }
 
@@ -3246,13 +4014,16 @@ function openRedoModal(deck, deckKey, title, chNum = null, bankId = null) {
   const wrongIds = [];
   for (const q of deck) {
     const a = state.answers[q.id];
+    const key = getQuestionAnswer(q);
     if (a) {
       done++;
-      if (a === q.answer) ok++;
-      else wrongIds.push(q.id);
+      if (key) {
+        if (a === key) ok++;
+        else wrongIds.push(q.id);
+      }
     }
     sec += (state.qTimes[q.id] || 0);
-    if ((state.drawings[String(q.id)] || []).length > 0) drawCnt++;
+    if ((state.drawings[String(q.id)] || []).length > 0 || (state.scratchDrafts && (state.scratchDrafts[q.id] || "").trim())) drawCnt++;
   }
   const acc = done ? Math.round((ok / done) * 100) : 0;
 
@@ -3758,6 +4529,8 @@ function openShortcutsModal() {
         <tr><td><span class="kbd">P</span></td><td><b>开启 / 取消「自由画笔」</b>（再按一次 P 直接回到答题模式）</td></tr>
         <tr><td><span class="kbd">H</span></td><td><b>开启 / 取消「荧光笔」</b>（再按一次 H 直接回到答题模式）</td></tr>
         <tr><td><span class="kbd">L</span></td><td><b>开启 / 取消「直线/下划线」</b>（再按一次 L 直接回到答题模式）</td></tr>
+        <tr><td><span class="kbd">X</span></td><td><b>开启 / 取消「任意点文字标注」</b>（点击画布/草稿区直接打字，Enter 落字，可拖动/双击修改/右键删除）</td></tr>
+        <tr><td><span class="kbd">W</span></td><td><b>快速聚焦当前题「键盘列式草稿框」</b>（列方程/推算，按 Esc 立刻回答题模式）</td></tr>
         <tr><td><span class="kbd">E</span></td><td><b>开启 / 取消「橡皮擦」</b>（再按一次 E 直接回到答题模式）</td></tr>
         <tr><td><span class="kbd">V</span> / <span class="kbd">Esc</span></td><td>强制返回「答题点击」模式</td></tr>
         <tr><td><span class="kbd">A</span> <span class="kbd">B</span> <span class="kbd">C</span> <span class="kbd">D</span> 或 <span class="kbd">1</span>-<span class="kbd">4</span></td><td>给当前聚焦的题目快速选答案（涂改模式下也生效）</td></tr>
@@ -3769,8 +4542,150 @@ function openShortcutsModal() {
   `, `<button class="btn btn-primary" onclick="closeModal()">知道了</button>`);
 }
 
+// Expand or reset per-question scratchpad height while keeping all existing strokes pixel-pinned!
+function adjustScratchpadHeight(qId, idx, mode) {
+  commitActiveCanvasTextEditor();
+  const drawKey = String(qId);
+  const ctrl = canvasControllers.get(drawKey);
+  const surf = $(`scratch-surf-${qId}`);
+  if (!ctrl || !surf) return;
+  const oldStageH = ctrl.stageEl.getBoundingClientRect().height;
+  if (!state.scratchHeights) state.scratchHeights = {};
+  const curH = state.scratchHeights[qId] || 200;
+  const nextH = mode === "reset" ? 200 : Math.min(920, curH + 160);
+  if (nextH === curH) {
+    if (mode !== "reset") showToast("草稿画板已达到最大高度");
+    return;
+  }
+  state.scratchHeights[qId] = nextH;
+  if (nextH === 200) delete state.scratchHeights[qId];
+  surf.style.height = nextH + "px";
+  // Synchronous reflow to measure exact new stage height and rescale normalized ry so existing marks stay pinned!
+  const newStageH = ctrl.stageEl.getBoundingClientRect().height;
+  const strokes = state.drawings[drawKey] || [];
+  if (oldStageH > 0 && newStageH > 0 && strokes.length) {
+    const ratio = oldStageH / newStageH;
+    for (const st of strokes) {
+      if (!st || !st.pts) continue;
+      st.pts = st.pts.map(([x, y]) => [x, +(y * ratio).toFixed(4)]);
+    }
+  }
+  saveState();
+  // Update reset button visibility in bar without wiping draft textarea focus
+  const barRight = $(`scratch-wrap-${qId}`)?.querySelector(".scratch-pad-bar-right");
+  if (barRight) {
+    barRight.innerHTML = `
+      <button type="button" class="scratch-mini-btn" data-scratch-grow="${escapeHtml(qId)}" data-idx="${idx}" title="向下增加 160px 空白草稿高度（已有笔迹原位不动）">＋ 加高</button>
+      ${nextH > 200 ? `<button type="button" class="scratch-mini-btn" data-scratch-reset="${escapeHtml(qId)}" data-idx="${idx}" title="恢复默认草稿高度">↺ 恢复</button>` : ""}
+    `;
+  }
+  resizeSingleCanvas(drawKey);
+  redrawSingleCanvas(drawKey);
+}
+
 // ================= DELEGATED FEED EVENTS =================
 $("questionFeed").addEventListener("click", (e) => {
+  // Quick single-question answer key recorder (for keyless banks like shuliang)
+  const setAnsBtn = e.target.closest("[data-set-ans-q]");
+  if (setAnsBtn) {
+    e.stopPropagation();
+    const qId = setAnsBtn.dataset.setAnsQ;
+    const idx = Number(setAnsBtn.dataset.idx);
+    const letter = setAnsBtn.dataset.letter;
+    if (!state.customAnswers) state.customAnswers = {};
+    if (state.customAnswers[qId] === letter) {
+      delete state.customAnswers[qId];
+      showToast("已清除本题自定义答案");
+    } else {
+      state.customAnswers[qId] = letter;
+      showToast(`✓ 已录入第 ${idx + 1} 题标准答案：${letter}`);
+    }
+    saveState();
+    refreshSingleQuestionCard(idx);
+    renderAnswerSheet();
+    return;
+  }
+  // Open batch answer recording modal
+  const batchBtn = e.target.closest("[data-batch-ans]");
+  if (batchBtn) {
+    e.stopPropagation();
+    openBatchAnswerModal(currentDeck, currentDeckTitle);
+    return;
+  }
+  // Scratchpad grow / reset height
+  const growBtn = e.target.closest("[data-scratch-grow]");
+  if (growBtn) {
+    e.stopPropagation();
+    adjustScratchpadHeight(growBtn.dataset.scratchGrow, Number(growBtn.dataset.idx), "grow");
+    return;
+  }
+  const rstScratchBtn = e.target.closest("[data-scratch-reset]");
+  if (rstScratchBtn) {
+    e.stopPropagation();
+    adjustScratchpadHeight(rstScratchBtn.dataset.scratchReset, Number(rstScratchBtn.dataset.idx), "reset");
+    return;
+  }
+  // Math symbol quick-insert into keyboard draft textarea
+  const symBtn = e.target.closest("[data-sym-q]");
+  if (symBtn) {
+    e.stopPropagation();
+    const qId = symBtn.dataset.symQ;
+    const sym = symBtn.dataset.sym;
+    const ta = $(`draft-ta-${qId}`);
+    if (ta) {
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
+      const nextPos = start + sym.length;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      if (!state.scratchDrafts) state.scratchDrafts = {};
+      state.scratchDrafts[qId] = ta.value;
+      saveState();
+      const calcRow = $(`draft-calc-row-${qId}`);
+      if (calcRow) calcRow.innerHTML = buildDraftCalcRowHtml(qId, ta.value);
+      renderAnswerSheet();
+    }
+    return;
+  }
+  // Toggle live "=" calculator helper across all draft boxes
+  const calcTog = e.target.closest("[data-toggle-autocalc]");
+  if (calcTog) {
+    e.stopPropagation();
+    state.autoCalcEnabled = !state.autoCalcEnabled;
+    saveState();
+    document.querySelectorAll("[data-toggle-autocalc]").forEach(b => {
+      b.classList.toggle("active", state.autoCalcEnabled);
+      b.textContent = `🧮 算式${state.autoCalcEnabled ? "开" : "关"}`;
+    });
+    currentDeck.forEach(q => {
+      const row = $(`draft-calc-row-${q.id}`);
+      if (row) row.innerHTML = buildDraftCalcRowHtml(q.id, (state.scratchDrafts && state.scratchDrafts[q.id]) || "");
+    });
+    showToast(state.autoCalcEnabled ? "🧮 算式自动计算已开启（输入算式按 = 或 Tab 写入结果）" : "已关闭算式自动计算（贴近考场手算）");
+    return;
+  }
+  // Click live calc chip to insert evaluated result into draft box
+  const insCalc = e.target.closest("[data-insert-calc]");
+  if (insCalc) {
+    e.stopPropagation();
+    const qId = insCalc.dataset.insertCalc;
+    const val = insCalc.dataset.calcVal;
+    const ta = $(`draft-ta-${qId}`);
+    if (ta) {
+      const trimmed = ta.value.replace(/[ \t]+$/, "");
+      const needsEq = !trimmed.endsWith("=") && !trimmed.endsWith("＝");
+      ta.value = trimmed + (needsEq ? " = " : " ") + val + "\n";
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      if (!state.scratchDrafts) state.scratchDrafts = {};
+      state.scratchDrafts[qId] = ta.value;
+      saveState();
+      const row = $(`draft-calc-row-${qId}`);
+      if (row) row.innerHTML = buildDraftCalcRowHtml(qId, ta.value);
+    }
+    return;
+  }
   // Option eliminate button
   const elimBtn = e.target.closest("[data-elim-q]");
   if (elimBtn) {
@@ -3916,11 +4831,62 @@ $("questionFeed").addEventListener("contextmenu", (e) => {
 });
 
 $("questionFeed").addEventListener("input", (e) => {
-  const ta = e.target.closest("[data-note-q]");
-  if (!ta) return;
-  const qId = ta.dataset.noteQ;
-  state.notes[qId] = ta.value;
-  saveState();
+  const noteTa = e.target.closest("[data-note-q]");
+  if (noteTa) {
+    const qId = noteTa.dataset.noteQ;
+    state.notes[qId] = noteTa.value;
+    saveState();
+    return;
+  }
+  const draftTa = e.target.closest("[data-draft-q]");
+  if (draftTa) {
+    const qId = draftTa.dataset.draftQ;
+    if (!state.scratchDrafts) state.scratchDrafts = {};
+    state.scratchDrafts[qId] = draftTa.value;
+    saveState();
+    const row = $(`draft-calc-row-${qId}`);
+    if (row) row.innerHTML = buildDraftCalcRowHtml(qId, draftTa.value);
+    renderAnswerSheet();
+  }
+});
+
+$("questionFeed").addEventListener("focusin", (e) => {
+  const wrap = e.target.closest && e.target.closest(".q-wrapper");
+  if (wrap) {
+    const idx = Number(wrap.dataset.qIdx);
+    if (!Number.isNaN(idx) && idx !== activeIdx) setActiveIdx(idx, false);
+  }
+});
+
+$("questionFeed").addEventListener("keydown", (e) => {
+  const draftTa = e.target.closest("[data-draft-q]");
+  if (!draftTa) return;
+  const wrap = draftTa.closest(".q-wrapper");
+  if (wrap) {
+    const idx = Number(wrap.dataset.qIdx);
+    if (!Number.isNaN(idx) && idx !== activeIdx) setActiveIdx(idx, false);
+  }
+  if (e.key === "Escape") {
+    e.preventDefault();
+    draftTa.blur();
+    showToast("已退出草稿输入，可直接按 A/B/C/D 选答案");
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const qId = draftTa.dataset.draftQ;
+    if (state.autoCalcEnabled) {
+      const chip = $(`draft-calc-row-${qId}`)?.querySelector("[data-insert-calc]");
+      if (chip) { chip.click(); return; }
+    }
+    const start = draftTa.selectionStart ?? draftTa.value.length;
+    const end = draftTa.selectionEnd ?? draftTa.value.length;
+    draftTa.value = draftTa.value.slice(0, start) + "  " + draftTa.value.slice(end);
+    draftTa.setSelectionRange(start + 2, start + 2);
+    if (!state.scratchDrafts) state.scratchDrafts = {};
+    state.scratchDrafts[qId] = draftTa.value;
+    saveState();
+  }
 });
 
 // ================= GLOBAL UI EVENTS =================
@@ -4201,7 +5167,10 @@ $("chapterGrid").addEventListener("click", (e) => {
 
 $("btnWrongBank").addEventListener("click", () => {
   const bank = getActiveBank();
-  const qs = getActiveQuestions().filter(q => state.answers[q.id] && state.answers[q.id] !== q.answer);
+  const qs = getActiveQuestions().filter(q => {
+    const key = getQuestionAnswer(q);
+    return state.answers[q.id] && key && state.answers[q.id] !== key;
+  });
   startDeck(qs, `${bank.id}__wrong`, `${bank.shortName} · 错题本 (${qs.length}题)`, 0);
 });
 $("btnStarBank").addEventListener("click", () => {
@@ -4211,7 +5180,7 @@ $("btnStarBank").addEventListener("click", () => {
 });
 $("btnDrawBank").addEventListener("click", () => {
   const bank = getActiveBank();
-  const qs = getActiveQuestions().filter(q => (state.drawings[String(q.id)] || []).length > 0 || (q.passageId && (state.drawings[q.passageId] || []).length > 0));
+  const qs = getActiveQuestions().filter(q => (state.drawings[String(q.id)] || []).length > 0 || (q.passageId && (state.drawings[q.passageId] || []).length > 0) || (state.scratchDrafts && (state.scratchDrafts[q.id] || "").trim()));
   startDeck(qs, `${bank.id}__draw`, `${bank.shortName} · 涂改笔记 (${qs.length}题)`, 0);
 });
 $("btnRandom20").addEventListener("click", () => {
@@ -4226,7 +5195,7 @@ $("searchInput").addEventListener("keydown", (e) => {
   if (!kw) return;
   const parts = kw.split(/\s+/);
   const hits = getActiveQuestions().filter(q => {
-    const hay = `${q.source} ${q.type} ${q.passage || ""} ${q.stem} ${q.prompt} ${Object.values(q.options).join(" ")}`;
+    const hay = `${q.source} ${q.type} ${q.passage || ""} ${q.stem} ${q.prompt} ${q.searchText || ""} ${Object.values(q.options).join(" ")}`;
     return parts.every(p => hay.includes(p));
   });
   if (!hits.length) { showToast(`未找到包含「${kw}」的题目`); return; }
@@ -4342,6 +5311,10 @@ $("btnOpenSyncQuiz")?.addEventListener("click", () => {
 $("btnSubmitTop").addEventListener("click", submitDeck);
 $("btnSubmitSheet").addEventListener("click", submitDeck);
 $("btnSubmitBottom").addEventListener("click", submitDeck);
+$("btnBatchAnswerSheet")?.addEventListener("click", () => {
+  closeMobileSheet();
+  openBatchAnswerModal(currentDeck, currentDeckTitle);
+});
 $("btnViewReport").addEventListener("click", () => showReportModal(currentDeck, currentDeckTitle));
 $("btnResetDeck").addEventListener("click", () => {
   const sameBankAndCh = currentDeck.length > 0 && currentDeck.every(q => q.chapter === currentDeck[0].chapter && q.bankId === currentDeck[0].bankId);
@@ -4432,6 +5405,15 @@ $("btnToggleStrokes").addEventListener("click", () => {
   renderDrawToolbar();
   redrawAllCanvases();
 });
+$("btnToggleScratchpad")?.addEventListener("click", () => {
+  commitActiveCanvasTextEditor();
+  const curOn = isScratchpadActiveForDeck();
+  state.scratchpadMode = curOn ? "off" : "on";
+  saveState();
+  renderFullFeed();
+  renderDrawToolbar();
+  showToast(curOn ? "已收起草稿区" : "📐 已展开点阵草稿画板与键盘列式框");
+});
 
 $("modalClose").addEventListener("click", closeModal);
 $("modalBackdrop").addEventListener("click", (e) => {
@@ -4457,6 +5439,24 @@ document.addEventListener("keydown", (e) => {
   else if (k === "p") { e.preventDefault(); toggleOrSetDrawTool("pen"); }
   else if (k === "h") { e.preventDefault(); toggleOrSetDrawTool("highlighter"); }
   else if (k === "l") { e.preventDefault(); toggleOrSetDrawTool("line"); }
+  else if (k === "x") { e.preventDefault(); toggleOrSetDrawTool("text"); }
+  else if (k === "w") {
+    e.preventDefault();
+    const q = currentDeck[activeIdx];
+    if (!q) return;
+    if (!isScratchpadActiveForDeck()) {
+      state.scratchpadMode = "on";
+      saveState();
+      renderFullFeed();
+      renderDrawToolbar();
+    }
+    const ta = $(`draft-ta-${q.id}`);
+    if (ta) {
+      ta.scrollIntoView({ behavior: "smooth", block: "center" });
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+  }
   else if (k === "e") { e.preventDefault(); toggleOrSetDrawTool("eraser"); }
   else if (k === "v" || k === "escape") { if (activeTool !== "cursor") setDrawTool("cursor", true); }
   else if (k === "arrowleft") { e.preventDefault(); setActiveIdx(Math.max(0, activeIdx - 1), true); }
