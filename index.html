@@ -1765,33 +1765,93 @@ window.__REGISTER_BANK__ = function(bankObj) {
   }
 };
 
+const BANK_CDN_BASES = [
+  "https://cdn.jsdelivr.net/gh/spearhead0428/yanyu600@main/",
+  "https://fastly.jsdelivr.net/gh/spearhead0428/yanyu600@main/",
+  "https://spearhead0428.github.io/yanyu600/"
+];
+
+function loadBankScriptOnce(bankId, srcUrl, timeoutMs = 6500) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const s = document.createElement("script");
+    const done = (ok, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (pendingBankResolvers.get(bankId) === onReg) pendingBankResolvers.delete(bankId);
+      if (!ok) {
+        try { s.remove(); } catch {}
+        reject(val);
+      } else {
+        resolve(val);
+      }
+    };
+    const onReg = (entry) => done(true, entry);
+    pendingBankResolvers.set(bankId, onReg);
+    const timer = setTimeout(() => done(false, new Error("timeout")), timeoutMs);
+    s.src = srcUrl;
+    s.async = true;
+    s.onload = () => {
+      // If script loaded synchronously and registered, onReg already fired; give microtask grace
+      setTimeout(() => {
+        const cur = BANK_REGISTRY.get(bankId);
+        if (cur && cur.loaded && cur.questions && cur.questions.length) done(true, cur);
+        else done(false, new Error("script did not register bank"));
+      }, 60);
+    };
+    s.onerror = () => done(false, new Error("script load failed"));
+    document.head.appendChild(s);
+  });
+}
+
 async function ensureBankLoaded(bankId) {
   const entry = BANK_REGISTRY.get(bankId);
   if (!entry) return null;
   if (entry.loaded && entry.questions && entry.questions.length) return entry;
 
+  const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  const isLocalFile = location.protocol === "file:";
+
   if (entry.scriptSrc) {
-    try {
-      await new Promise((resolve, reject) => {
-        pendingBankResolvers.set(bankId, resolve);
-        const s = document.createElement("script");
-        s.src = entry.scriptSrc + (location.protocol.startsWith("http") ? `?v=${Date.now()}` : "");
-        s.async = true;
-        s.onerror = () => { pendingBankResolvers.delete(bankId); reject(new Error("script load failed")); };
-        document.head.appendChild(s);
-      });
-      return BANK_REGISTRY.get(bankId);
-    } catch (e) {}
+    const candidates = [
+      { url: entry.scriptSrc + (isHttp ? `?v=${Date.now()}` : ""), timeout: isLocalFile ? 2500 : 5500 }
+    ];
+    if (entry.scriptSrc.startsWith("banks/")) {
+      for (const base of BANK_CDN_BASES) {
+        // Avoid duplicating same-origin GitHub Pages URL when already on GitHub Pages
+        if (isHttp && base.startsWith(location.origin)) continue;
+        candidates.push({ url: base + entry.scriptSrc, timeout: 8000 });
+      }
+    }
+    for (const cand of candidates) {
+      try {
+        const loaded = await loadBankScriptOnce(bankId, cand.url, cand.timeout);
+        if (loaded && loaded.loaded && loaded.questions && loaded.questions.length) {
+          return loaded;
+        }
+      } catch (e) {}
+    }
   }
   if (entry.jsonSrc) {
-    try {
-      const resp = await fetch(entry.jsonSrc);
-      if (resp.ok) {
-        const obj = await resp.json();
-        window.__REGISTER_BANK__(obj);
-        return BANK_REGISTRY.get(bankId);
-      }
-    } catch (e) {}
+    const jsonUrls = [entry.jsonSrc];
+    if (entry.jsonSrc.startsWith("banks/")) {
+      jsonUrls.push(BANK_CDN_BASES[0] + entry.jsonSrc);
+      jsonUrls.push(BANK_CDN_BASES[1] + entry.jsonSrc);
+    }
+    for (const u of jsonUrls) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 7000);
+        const resp = await fetch(u, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (resp.ok) {
+          const obj = await resp.json();
+          window.__REGISTER_BANK__(obj);
+          return BANK_REGISTRY.get(bankId);
+        }
+      } catch (e) {}
+    }
   }
   return entry;
 }
@@ -2093,10 +2153,19 @@ async function switchActiveBank(bankId) {
   renderBankSwitcher();
 
   if (!entry.loaded) {
-    $("chapterGrid").innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--text-2);font-size:15px;">⏳ 正在加载「${escapeHtml(entry.name)}」题库与高清图片资源…</div>`;
+    $("chapterGrid").innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--text-2);font-size:15px;">⏳ 正在加载「${escapeHtml(entry.name)}」题库资源（若主站波动将自动切换备用高速线路）…</div>`;
     await ensureBankLoaded(bankId);
+    if (state.activeBankId !== bankId) return;
     if (!entry.loaded) {
-      $("chapterGrid").innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--red);font-size:14px;">题库文件加载失败（请确认 <code>${escapeHtml(entry.scriptSrc || entry.jsonSrc || "")}</code> 在同级 <code>banks/</code> 目录中，或通过云端网页访问）。</div>`;
+      $("chapterGrid").innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:38px 20px;color:var(--red);font-size:14px;line-height:1.8;">
+          <div>题库文件加载失败（<code>${escapeHtml(entry.scriptSrc || entry.jsonSrc || "")}</code>）。</div>
+          <div style="color:var(--text-2);font-size:12.5px;margin:4px 0 14px;">
+            ${location.protocol === "file:" ? "本地离线打开时，请确认打开的是 <code>site/index.html</code>（且同级存在 <code>banks/</code> 文件夹）；或连网后点下方重试自动走云端线路。" : "可能是当前网络/代理暂时波动，请点击下方重试加载。"}
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnRetryBankLoad">🔄 重新加载「${escapeHtml(entry.shortName || entry.name)}」</button>
+        </div>`;
+      $("btnRetryBankLoad")?.addEventListener("click", () => switchActiveBank(bankId));
       return;
     }
   }
@@ -2663,7 +2732,11 @@ function buildQuestionCardHtml(q, idx) {
 
 function attachImgResilience(rootEl, drawKey, isPassage = false) {
   if (!rootEl) return;
-  const GH_FALLBACK_BASE = "https://spearhead0428.github.io/yanyu600/";
+  const CDN_IMG_BASES = [
+    "https://cdn.jsdelivr.net/gh/spearhead0428/yanyu600@main/",
+    "https://fastly.jsdelivr.net/gh/spearhead0428/yanyu600@main/",
+    "https://spearhead0428.github.io/yanyu600/"
+  ];
   rootEl.querySelectorAll("img").forEach(img => {
     const origSrc = img.dataset.origSrc || img.getAttribute("src") || "";
     const onOk = () => {
@@ -2682,12 +2755,15 @@ function attachImgResilience(rootEl, drawKey, isPassage = false) {
       const attempt = Number(img.dataset.retry || "0") + 1;
       img.dataset.retry = String(attempt);
       if (attempt <= 3) {
-        const delay = attempt === 1 ? 900 : attempt === 2 ? 2200 : 4200;
-        const base = (location.protocol === "file:" && attempt >= 2 && origSrc.startsWith("banks/"))
-          ? (GH_FALLBACK_BASE + origSrc)
-          : origSrc;
-        const sep = base.includes("?") ? "&" : "?";
-        setTimeout(() => { img.src = `${base}${sep}r=${attempt}_${Date.now()}`; }, delay);
+        const delay = attempt === 1 ? 700 : attempt === 2 ? 1800 : 3200;
+        let nextUrl = origSrc;
+        if (origSrc.startsWith("banks/")) {
+          if (attempt === 1) nextUrl = CDN_IMG_BASES[0] + origSrc;
+          else if (attempt === 2) nextUrl = CDN_IMG_BASES[1] + origSrc;
+          else nextUrl = (location.protocol === "file:" ? CDN_IMG_BASES[2] + origSrc : origSrc);
+        }
+        const sep = nextUrl.includes("?") ? "&" : "?";
+        setTimeout(() => { img.src = `${nextUrl}${sep}r=${attempt}_${Date.now()}`; }, delay);
       } else {
         if (!img.nextElementSibling || !img.nextElementSibling.classList.contains("img-retry-btn")) {
           const btn = document.createElement("button");
@@ -2699,8 +2775,9 @@ function attachImgResilience(rootEl, drawKey, isPassage = false) {
             ev.stopPropagation();
             img.dataset.retry = "0";
             btn.textContent = "⏳ 正在重新加载…";
-            const sep = origSrc.includes("?") ? "&" : "?";
-            img.src = `${origSrc}${sep}manual=${Date.now()}`;
+            const target = origSrc.startsWith("banks/") ? (CDN_IMG_BASES[0] + origSrc) : origSrc;
+            const sep = target.includes("?") ? "&" : "?";
+            img.src = `${target}${sep}manual=${Date.now()}`;
           });
           img.insertAdjacentElement("afterend", btn);
         }
