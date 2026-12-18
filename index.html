@@ -878,6 +878,50 @@ html[data-theme="dark"] .flag-btn.review-clear,
 html[data-theme="dark"] .tool-btn.review-clear {
   color: #E599F7; background: rgba(218, 119, 242, 0.15); border-color: rgba(218, 119, 242, 0.38);
 }
+.layer-toggle-group {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px; border-radius: 9px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.layer-toggle-group.hidden { display: none; }
+.tool-btn.layer-btn {
+  height: 26px; padding: 0 8px; font-size: 12px; font-weight: 600;
+  border-radius: 7px; border: 1px solid transparent;
+  background: transparent; color: var(--text-2);
+}
+.tool-btn.layer-btn.layer-solve-on {
+  color: #0B7285; background: #E6F6F9; border-color: #99E9F2;
+}
+.tool-btn.layer-btn.layer-rev-on {
+  color: #862E9C; background: rgba(156, 54, 181, 0.14); border-color: rgba(156, 54, 181, 0.36);
+}
+.tool-btn.layer-btn.layer-off {
+  color: var(--text-3); background: transparent; border-color: var(--border);
+  border-style: dashed; opacity: 0.78;
+}
+html[data-theme="dark"] .tool-btn.layer-btn.layer-solve-on {
+  color: #66D9E8; background: rgba(102, 217, 232, 0.16); border-color: rgba(102, 217, 232, 0.38);
+}
+html[data-theme="dark"] .tool-btn.layer-btn.layer-rev-on {
+  color: #E599F7; background: rgba(218, 119, 242, 0.18); border-color: rgba(218, 119, 242, 0.42);
+}
+.sheet-layer-row { display: flex; gap: 6px; }
+.sheet-layer-row.hidden { display: none; }
+.sheet-layer-row .btn.layer-solve-on {
+  color: #0B7285; background: #E6F6F9; border-color: #99E9F2;
+}
+.sheet-layer-row .btn.layer-rev-on {
+  color: #862E9C; background: rgba(156, 54, 181, 0.12); border-color: rgba(156, 54, 181, 0.35);
+}
+.sheet-layer-row .btn.layer-off {
+  color: var(--text-3); border-style: dashed; opacity: 0.78;
+}
+html[data-theme="dark"] .sheet-layer-row .btn.layer-solve-on {
+  color: #66D9E8; background: rgba(102, 217, 232, 0.14); border-color: rgba(102, 217, 232, 0.35);
+}
+html[data-theme="dark"] .sheet-layer-row .btn.layer-rev-on {
+  color: #E599F7; background: rgba(218, 119, 242, 0.16); border-color: rgba(218, 119, 242, 0.38);
+}
 .clear-slot-btn.is-empty {
   opacity: 0.42;
   pointer-events: none;
@@ -1317,6 +1361,10 @@ html[data-theme="dark"] .tool-btn.review-clear {
           <button class="tool-btn" id="btnUndo" title="撤销上一笔 (Ctrl+Z)">↩ 撤销</button>
           <button class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)">↪ 重做</button>
           <button class="tool-btn" id="btnToggleStrokes" title="隐藏/显示全部涂改">👁 显隐</button>
+          <div class="layer-toggle-group hidden" id="reviewLayerGroup" title="复盘双图层控制：可独立开关【做题原批注】与【复盘批注】图层">
+            <button class="tool-btn layer-btn layer-solve-on" id="btnLayerSolve" title="开关【做题原批注】图层（关闭后不干扰复盘批注，原批注仍安全保留）">👁 做题层</button>
+            <button class="tool-btn layer-btn layer-rev-on" id="btnLayerReview" title="开关【复盘批注】图层">🟣 复盘层</button>
+          </div>
           <button class="tool-btn" id="btnToggleScratchpad" title="展开/收起每题草稿白板与键盘列式区（数量关系默认开启）">📐 草稿区</button>
           <button class="tool-btn review-clear hidden" id="btnClearAllReview" title="一键清空本套题所有复盘批注（做题原批注已锁定不受影响）">🧹 清复盘</button>
           <button class="tool-btn" id="btnShortcuts" title="快捷键说明">⌨</button>
@@ -1387,6 +1435,10 @@ html[data-theme="dark"] .tool-btn.review-clear {
       <div style="display:flex;gap:6px;">
         <button class="btn btn-sm" id="btnCloudUploadSheet" style="flex:1;border-color:var(--primary-border);color:var(--primary);background:var(--primary-soft);" title="一键将当前做题进度与批注上传到云端">☁️ 上传云端</button>
         <button class="btn btn-sm" id="btnOpenSyncQuiz" title="打开跨设备同步设置（拉取/配对链接/导出备份）">⚙ 同步</button>
+      </div>
+      <div class="sheet-layer-row hidden" id="sheetLayerGroup">
+        <button class="btn btn-sm layer-solve-on" id="btnLayerSolveSheet" style="flex:1;" title="开关做题原批注图层">👁 做题层</button>
+        <button class="btn btn-sm layer-rev-on" id="btnLayerReviewSheet" style="flex:1;" title="开关复盘批注图层">🟣 复盘层</button>
       </div>
       <button class="btn btn-sm hidden" id="btnClearAllReviewSheet" style="color:#862E9C;border-color:rgba(156,54,181,0.35);background:rgba(156,54,181,0.08);">🧹 清空本套复盘批注</button>
       <button class="btn btn-sm btn-danger" id="btnResetDeck">↺ 重做本套题</button>
@@ -1477,6 +1529,8 @@ const DEFAULT_STATE = {
   scratchHeights: {}, // { [qId: string]: number } (per-question scratchpad whiteboard height in px)
   scratchpadMode: "auto", // "auto" (on for shuliang) | "on" | "off"
   autoCalcEnabled: false,
+  hideSolveLayer: false,  // Review mode: hide original solve strokes layer without deleting them
+  hideReviewLayer: false, // Review mode: hide review strokes layer without deleting them
   lastChapterPos: {}
 };
 
@@ -2948,16 +3002,26 @@ function measureTextStrokeBox(ctx, st, W, H) {
 }
 
 function findTextStrokeAt(drawKey, rx, ry, W, H) {
+  if (strokesHidden) return -1;
   const ctrl = canvasControllers.get(drawKey);
   if (!ctrl) return -1;
   const strokes = state.drawings[drawKey] || [];
+  const cardInRev = isDrawKeyInReview(drawKey);
+  const showSolve = !(cardInRev && state.hideSolveLayer);
+  const showReview = !(cardInRev && state.hideReviewLayer);
   const px = rx * W, py = ry * H;
-  for (let i = strokes.length - 1; i >= 0; i--) {
-    const st = strokes[i];
-    if (!st || st.tool !== "text" || !st.pts || !st.pts.length) continue;
-    const box = measureTextStrokeBox(ctrl.penCtx, st, W, H);
-    if (px >= box.x - 4 && px <= box.x + box.w + 4 && py >= box.y - 4 && py <= box.y + box.h + 4) {
-      return i;
+  // Check top review layer first, then solve layer (matching visual z-order)
+  for (const wantRev of [true, false]) {
+    if (wantRev && !showReview) continue;
+    if (!wantRev && !showSolve) continue;
+    for (let i = strokes.length - 1; i >= 0; i--) {
+      const st = strokes[i];
+      if (!st || st.tool !== "text" || !st.pts || !st.pts.length) continue;
+      if (Boolean(st.review) !== wantRev) continue;
+      const box = measureTextStrokeBox(ctrl.penCtx, st, W, H);
+      if (px >= box.x - 4 && px <= box.x + box.w + 4 && py >= box.y - 4 && py <= box.y + box.h + 4) {
+        return i;
+      }
     }
   }
   return -1;
@@ -3160,7 +3224,13 @@ function bindCanvasStage(stageEl, drawKey, qId) {
     // TEXT ANNOTATION TOOL (X): click empty -> inline input; drag existing -> move; double-click -> edit!
     if (activeTool === "text") {
       commitActiveCanvasTextEditor();
-      strokesHidden = false;
+      let needToolbarSync = false;
+      if (strokesHidden) { strokesHidden = false; needToolbarSync = true; }
+      if (isDrawKeyInReview(drawKey) && state.hideReviewLayer) {
+        state.hideReviewLayer = false;
+        needToolbarSync = true;
+      }
+      if (needToolbarSync) { renderDrawToolbar(); redrawAllCanvases(); }
       const [rx, ry, W, H] = getRelPoint(stageEl, e);
       const hitIdx = findTextStrokeAt(drawKey, rx, ry, W, H);
       if (hitIdx >= 0) {
@@ -3200,7 +3270,13 @@ function bindCanvasStage(stageEl, drawKey, qId) {
     penCanvas.setPointerCapture(e.pointerId);
     activePointerDrawKey = drawKey;
     lastEditedDrawKey = drawKey;
-    strokesHidden = false;
+    const isRevCard = isDrawKeyInReview(drawKey);
+    if (activeTool !== "eraser") {
+      let needLayerSync = false;
+      if (strokesHidden) { strokesHidden = false; needLayerSync = true; }
+      if (isRevCard && state.hideReviewLayer) { state.hideReviewLayer = false; needLayerSync = true; }
+      if (needLayerSync) { renderDrawToolbar(); redrawAllCanvases(); }
+    }
     penCanvas._tapMeta = { x: e.clientX, y: e.clientY, t: Date.now(), ptype: e.pointerType, moved: false };
 
     const [rx, ry, W, H] = getRelPoint(stageEl, e);
@@ -3210,7 +3286,6 @@ function bindCanvasStage(stageEl, drawKey, qId) {
       return;
     }
 
-    const isRevCard = isDrawKeyInReview(drawKey);
     currentStroke = {
       tool: activeTool,
       color: activeTool === "highlighter"
@@ -3470,18 +3545,24 @@ function redrawSingleCanvas(drawKey) {
   if (strokesHidden || !W || !H) return;
 
   const cardInRev = isDrawKeyInReview(drawKey);
+  const showSolve = !(cardInRev && state.hideSolveLayer);
+  const showReview = !(cardInRev && state.hideReviewLayer);
   const strokes = state.drawings[drawKey] || [];
   const skipIdx = (activeTextEditor && activeTextEditor.drawKey === drawKey) ? activeTextEditor.existingIdx : -1;
-  // Draw locked solve strokes first, then review strokes on top so review annotations are never buried
-  for (let i = 0; i < strokes.length; i++) {
-    if (i === skipIdx) continue;
-    const st = strokes[i];
-    if (!st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
+  // Draw locked solve strokes first (Layer 1), then review strokes on top (Layer 2)
+  if (showSolve) {
+    for (let i = 0; i < strokes.length; i++) {
+      if (i === skipIdx) continue;
+      const st = strokes[i];
+      if (!st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
+    }
   }
-  for (let i = 0; i < strokes.length; i++) {
-    if (i === skipIdx) continue;
-    const st = strokes[i];
-    if (st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
+  if (showReview) {
+    for (let i = 0; i < strokes.length; i++) {
+      if (i === skipIdx) continue;
+      const st = strokes[i];
+      if (st.review) drawSingleStroke(st.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, st, W, H, dpr, cardInRev);
+    }
   }
   if (activePointerDrawKey === drawKey && currentStroke) {
     drawSingleStroke(currentStroke.tool === "highlighter" ? ctrl.hlCtx : ctrl.penCtx, currentStroke, W, H, dpr, cardInRev);
@@ -3512,14 +3593,19 @@ function distToSegment(px, py, x1, y1, x2, y2) {
 }
 
 function eraseAtPoint(drawKey, rx, ry, W, H) {
+  if (strokesHidden) return;
   const strokes = state.drawings[drawKey] || [];
   const locked = isDrawKeyInReview(drawKey);
+  const showSolve = !(locked && state.hideSolveLayer);
+  const showReview = !(locked && state.hideReviewLayer);
   const px = rx * W, py = ry * H;
   let removed = false;
   let hitLocked = false;
   const ctrl = canvasControllers.get(drawKey);
   for (let i = strokes.length - 1; i >= 0; i--) {
     const st = strokes[i];
+    if (!st.review && !showSolve) continue;
+    if (st.review && !showReview) continue;
     let hit = false;
     if (st.tool === "text") {
       if (ctrl && st.pts && st.pts.length) {
@@ -3766,6 +3852,23 @@ function renderDrawToolbar() {
   const eyeTxt = strokesHidden ? "👁 已隐藏" : "👁 显隐";
   $("btnToggleStrokes").textContent = eyeTxt;
   if ($("mobToggleStrokes")) $("mobToggleStrokes").textContent = eyeTxt;
+
+  // Dual-layer visibility buttons (visible in review mode)
+  const solveOn = !strokesHidden && !state.hideSolveLayer;
+  const revOn = !strokesHidden && !state.hideReviewLayer;
+  $("reviewLayerGroup")?.classList.toggle("hidden", !isRev);
+  $("sheetLayerGroup")?.classList.toggle("hidden", !isRev);
+  const syncLayerBtn = (btn, isOn, onCls, onLabel, offLabel) => {
+    if (!btn) return;
+    btn.classList.toggle(onCls, isOn);
+    btn.classList.toggle("layer-off", !isOn);
+    btn.textContent = isOn ? onLabel : offLabel;
+    btn.setAttribute("aria-pressed", String(isOn));
+  };
+  syncLayerBtn($("btnLayerSolve"), solveOn, "layer-solve-on", "👁 做题层", "🚫 做题层");
+  syncLayerBtn($("btnLayerReview"), revOn, "layer-rev-on", "🟣 复盘层", "🚫 复盘层");
+  syncLayerBtn($("btnLayerSolveSheet"), solveOn, "layer-solve-on", "👁 做题层·显", "🚫 做题层·隐");
+  syncLayerBtn($("btnLayerReviewSheet"), revOn, "layer-rev-on", "🟣 复盘层·显", "🚫 复盘层·隐");
 }
 
 function getTargetDrawKeyForUndo() {
@@ -5540,6 +5643,38 @@ $("btnToggleStrokes").addEventListener("click", () => {
   renderDrawToolbar();
   redrawAllCanvases();
 });
+function toggleSolveLayer() {
+  if (strokesHidden) {
+    strokesHidden = false;
+    state.hideSolveLayer = false;
+  } else {
+    state.hideSolveLayer = !state.hideSolveLayer;
+  }
+  saveState();
+  renderDrawToolbar();
+  redrawAllCanvases();
+  showToast(state.hideSolveLayer
+    ? "🚫 已关闭【做题层】显示，专注复盘（原批注已保留，随时可再打开）"
+    : "👁 已开启【做题层】显示");
+}
+function toggleReviewLayer() {
+  if (strokesHidden) {
+    strokesHidden = false;
+    state.hideReviewLayer = false;
+  } else {
+    state.hideReviewLayer = !state.hideReviewLayer;
+  }
+  saveState();
+  renderDrawToolbar();
+  redrawAllCanvases();
+  showToast(state.hideReviewLayer
+    ? "🚫 已关闭【复盘层】显示（复盘批注已保留，随时可再打开）"
+    : "🟣 已开启【复盘层】显示");
+}
+$("btnLayerSolve")?.addEventListener("click", toggleSolveLayer);
+$("btnLayerReview")?.addEventListener("click", toggleReviewLayer);
+$("btnLayerSolveSheet")?.addEventListener("click", toggleSolveLayer);
+$("btnLayerReviewSheet")?.addEventListener("click", toggleReviewLayer);
 $("btnToggleScratchpad")?.addEventListener("click", () => {
   commitActiveCanvasTextEditor();
   const curOn = isScratchpadActiveForDeck();
